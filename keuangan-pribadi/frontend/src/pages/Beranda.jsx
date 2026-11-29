@@ -6,13 +6,10 @@ const GRUP = ['Harian', 'Urgent'];
 
 async function bacaJson(respons) {
   const isi = await respons.json().catch(() => ({}));
-  if (!respons.ok) {
-    throw new Error(isi.pesan || 'Permintaan gagal');
-  }
+  if (!respons.ok) throw new Error(isi.pesan || 'Permintaan gagal');
   return isi;
 }
 
-// Halaman setelah login: tentukan batas total, lalu kelompokkan kategori.
 export default function Beranda({ pengguna, onKeDashboard }) {
   const [grup, setGrup] = useState('Harian');
   const [kategoriId, setKategoriId] = useState('');
@@ -80,95 +77,109 @@ export default function Beranda({ pengguna, onKeDashboard }) {
 
   return (
     <section className="halaman">
-      <h2>Selamat datang, {pengguna.nama}</h2>
-      <p>
-        Tentukan batas total pengeluaran bulan ini, lalu kelompokkan kategori
-        pengeluaran ke Harian atau Urgent.
-      </p>
+      <div>
+        <h2>Halo, {pengguna.nama}</h2>
+        <p>Tentukan batas total pengeluaran bulan ini, lalu kelompokkan kategori pengeluaran ke Harian atau Urgent.</p>
+      </div>
 
       <BatasTotal onBatas={setBatas} />
 
-      <h3>Kelompok Kategori Pengeluaran</h3>
+      <div className="card">
+        <h3>Kelompok Kategori Pengeluaran</h3>
+        <p>Pilih grup untuk tiap kategori.</p>
 
-      <div className="pilih-grup">
-        {GRUP.map((item) => (
-          <button
-            type="button"
-            key={item}
-            className={grup === item ? 'grup-aktif' : ''}
-            onClick={() => {
-              setGrup(item);
-              setPesan('');
-              setSukses('');
-            }}
-          >
-            {item}
-          </button>
-        ))}
-      </div>
+        <div className="pilih-grup">
+          {GRUP.map((item) => (
+            <button
+              type="button"
+              key={item}
+              className={grup === item ? 'grup-aktif' : ''}
+              onClick={() => {
+                setGrup(item);
+                setPesan('');
+                setSukses('');
+              }}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
 
-      <form className="form" onSubmit={simpanKategori}>
-        <label>
-          Kategori untuk grup {grup}
-          <select
-            value={kategoriId}
-            onChange={(event) => setKategoriId(event.target.value)}
-            required
-          >
-            <option value="">Pilih kategori</option>
-            {kategoriKeluar.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.nama}{item.grup ? ` (${item.grup})` : ''}
-              </option>
-            ))}
-            <option value="__baru__">Lainnya (ketik sendiri)</option>
-          </select>
-        </label>
-
-        {kategoriId === '__baru__' && (
+        <form className="form" onSubmit={simpanKategori}>
           <label>
-            Nama kategori baru
-            <input
-              type="text"
-              value={kategoriBaru}
-              onChange={(event) => setKategoriBaru(event.target.value)}
-              placeholder="Mis. Kesehatan"
+            Kategori untuk grup {grup}
+            <select
+              value={kategoriId}
+              onChange={(event) => setKategoriId(event.target.value)}
               required
-            />
+            >
+              <option value="">Pilih kategori</option>
+              {kategoriKeluar.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.nama}{item.grup ? ` (${item.grup})` : ''}
+                </option>
+              ))}
+              <option value="__baru__">Lainnya (ketik sendiri)</option>
+            </select>
           </label>
+
+          {kategoriId === '__baru__' && (
+            <label>
+              Nama kategori baru
+              <input
+                type="text"
+                value={kategoriBaru}
+                onChange={(event) => setKategoriBaru(event.target.value)}
+                placeholder="Mis. Kesehatan"
+                required
+              />
+            </label>
+          )}
+
+          <button type="submit" disabled={menyimpan}>
+            {menyimpan ? 'Menyimpan...' : 'Simpan Kategori'}
+          </button>
+        </form>
+
+        {pesan && <p className="pesan">{pesan}</p>}
+        {sukses && <p className="status-aman">{sukses}</p>}
+
+        {memuat ? (
+          <p>Memuat kategori...</p>
+        ) : (
+          <div className="grup-kategori">
+            {GRUP.map((namaGrup) => {
+              const isi = kategoriKeluar.filter((item) => item.grup === namaGrup);
+              return (
+                <div className="kartu-grup" key={namaGrup}>
+                  <h4>{namaGrup}</h4>
+                  {isi.length === 0 ? (
+                    <p style={{ fontSize: 12, color: 'var(--gray)' }}>Belum ada kategori.</p>
+                  ) : (
+                    <ul>
+                      {isi.map((item) => (
+                        <li key={item.id}>{item.nama}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         )}
 
-        <button type="submit" disabled={menyimpan}>
-          {menyimpan ? 'Menyimpan...' : 'Simpan Kategori'}
+        <button
+          type="button"
+          className="fab"
+          style={{ marginTop: 12, background: 'var(--white)', color: 'var(--ink)', border: '1px dashed var(--border)' }}
+          onClick={() => {
+            setKategoriId('__baru__');
+            setKategoriBaru('');
+          }}
+        >
+          + Tambah Kategori
         </button>
-      </form>
-
-      {pesan && <p className="pesan">{pesan}</p>}
-      {sukses && <p className="status-aman">{sukses}</p>}
-
-      {memuat ? (
-        <p>Memuat kategori...</p>
-      ) : (
-        <div className="grup-kategori">
-          {GRUP.map((namaGrup) => {
-            const isi = kategoriKeluar.filter((item) => item.grup === namaGrup);
-            return (
-              <div className="kartu-grup" key={namaGrup}>
-                <h4>{namaGrup}</h4>
-                {isi.length === 0 ? (
-                  <p>Belum ada kategori.</p>
-                ) : (
-                  <ul>
-                    {isi.map((item) => (
-                      <li key={item.id}>{item.nama}</li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
+      </div>
 
       {batasAda && (
         <div className="tombol-dashboard">

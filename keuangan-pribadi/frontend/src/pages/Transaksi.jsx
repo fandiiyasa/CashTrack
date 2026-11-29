@@ -12,29 +12,32 @@ const FORM_KOSONG = {
   catatan: '',
 };
 
-// Pembantu fetch: cookie session ikut dikirim dan error API dilempar sebagai Error.
 async function ambilApi(path, opsi = {}) {
   const respons = await fetch(`${API_URL}${path}`, {
     credentials: 'include',
     ...opsi,
   });
   const data = await respons.json().catch(() => ({}));
-  if (!respons.ok) {
-    throw new Error(data.pesan || 'Permintaan gagal');
-  }
+  if (!respons.ok) throw new Error(data.pesan || 'Permintaan gagal');
   return data;
 }
 
-// Halaman CRUD transaksi: useEffect mengambil data, map merender daftar.
+const namaBulan = (ym) => {
+  const [y, m] = ym.split('-');
+  const date = new Date(Number(y), Number(m) - 1, 1);
+  return date.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+};
+
 export default function Transaksi() {
   const [daftar, setDaftar] = useState([]);
   const [form, setForm] = useState(FORM_KOSONG);
   const [idEdit, setIdEdit] = useState(null);
   const [pesan, setPesan] = useState('');
   const [memuat, setMemuat] = useState(true);
+  const [tampilForm, setTampilForm] = useState(false);
+  const [cari, setCari] = useState('');
   const inputKustomRef = useRef(null);
 
-  // Ambil daftar transaksi sekali saat halaman dibuka.
   useEffect(() => {
     async function muatAwal() {
       try {
@@ -48,7 +51,6 @@ export default function Transaksi() {
     muatAwal();
   }, []);
 
-  // Fokuskan input kustom saat opsi "Lainnya" dipilih.
   useEffect(() => {
     if (form.kategori_pilihan === LAINNYA) {
       inputKustomRef.current?.focus();
@@ -64,7 +66,6 @@ export default function Transaksi() {
     setForm((lama) => ({ ...lama, [name]: value }));
   }
 
-  // Saat kategori dipilih, reset input kustom bila bukan "Lainnya".
   function pilihKategori(event) {
     const pilihan = event.target.value;
     setForm((lama) => ({
@@ -72,6 +73,27 @@ export default function Transaksi() {
       kategori_pilihan: pilihan,
       kategori_kustom: pilihan === LAINNYA ? lama.kategori_kustom : '',
     }));
+  }
+
+  function mulaiTambah() {
+    setIdEdit(null);
+    setForm(FORM_KOSONG);
+    setTampilForm(true);
+  }
+
+  function mulaiEdit(item) {
+    const nama = item.kategori_nama || '';
+    const pilihanUtama = KATEGORI_UTAMA.includes(nama);
+    setIdEdit(item.id);
+    setForm({
+      kategori_pilihan: pilihanUtama ? nama : LAINNYA,
+      kategori_kustom: pilihanUtama ? '' : nama,
+      tipe: item.tipe,
+      nominal: String(item.nominal),
+      tanggal: item.tanggal,
+      catatan: item.catatan || '',
+    });
+    setTampilForm(true);
   }
 
   async function simpan(event) {
@@ -106,24 +128,11 @@ export default function Transaksi() {
       });
       setForm(FORM_KOSONG);
       setIdEdit(null);
+      setTampilForm(false);
       await muatUlang();
     } catch (error) {
       setPesan(error.message);
     }
-  }
-
-  function mulaiEdit(item) {
-    const nama = item.kategori_nama || '';
-    const pilihanUtama = KATEGORI_UTAMA.includes(nama);
-    setIdEdit(item.id);
-    setForm({
-      kategori_pilihan: pilihanUtama ? nama : LAINNYA,
-      kategori_kustom: pilihanUtama ? '' : nama,
-      tipe: item.tipe,
-      nominal: String(item.nominal),
-      tanggal: item.tanggal,
-      catatan: item.catatan || '',
-    });
   }
 
   async function hapus(id) {
@@ -135,108 +144,207 @@ export default function Transaksi() {
     }
   }
 
+  const bulanIni = new Date().toISOString().slice(0, 7);
+  const daftarFilter = daftar.filter((item) => {
+    if (!cari) return true;
+    const q = cari.toLowerCase();
+    return (
+      item.kategori_nama?.toLowerCase().includes(q) ||
+      item.catatan?.toLowerCase().includes(q) ||
+      item.tanggal?.includes(q)
+    );
+  });
+
+  const grup = daftarFilter.reduce((acc, item) => {
+    const key = item.tanggal;
+    if (!acc[key]) acc[key] = [];
+    acc[key].push(item);
+    return acc;
+  }, {});
+  const tanggalUrut = Object.keys(grup).sort((a, b) => (a < b ? 1 : -1));
+
+  const totalKeluar = daftar
+    .filter((item) => item.tipe === 'keluar')
+    .reduce((sum, item) => sum + Number(item.nominal), 0);
+  const totalMasuk = daftar
+    .filter((item) => item.tipe === 'masuk')
+    .reduce((sum, item) => sum + Number(item.nominal), 0);
+
+  const rupiah = (n) => `Rp ${Number(n).toLocaleString('id-ID')}`;
+
+  if (tampilForm) {
+    return (
+      <section className="halaman">
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <button type="button" className="ghost" onClick={() => { setTampilForm(false); setIdEdit(null); setForm(FORM_KOSONG); }} style={{ padding: 0 }}>
+            ←
+          </button>
+          <h2 style={{ margin: 0 }}>{idEdit ? 'Edit Transaksi' : 'Tambah Transaksi'}</h2>
+          <button type="button" className="ghost" onClick={() => { setTampilForm(false); setIdEdit(null); setForm(FORM_KOSONG); }} style={{ padding: 0, color: 'var(--gray2)' }}>
+            Simpan
+          </button>
+        </div>
+
+        <form className="form" onSubmit={simpan} style={{ marginTop: 8 }}>
+          <label>
+            Tipe Transaksi
+            <div className="toggle">
+              <button
+                type="button"
+                className={form.tipe === 'masuk' ? 'active' : ''}
+                onClick={() => setForm((l) => ({ ...l, tipe: 'masuk' }))}
+              >
+                Masuk
+              </button>
+              <button
+                type="button"
+                className={form.tipe === 'keluar' ? 'active' : ''}
+                onClick={() => setForm((l) => ({ ...l, tipe: 'keluar' }))}
+              >
+                Keluar
+              </button>
+            </div>
+          </label>
+
+          <label>
+            Kategori
+            <select name="kategori_pilihan" value={form.kategori_pilihan} onChange={pilihKategori} required>
+              <option value="" disabled>Pilih kategori</option>
+              {KATEGORI_UTAMA.map((nama) => (
+                <option key={nama} value={nama}>{nama}</option>
+              ))}
+              <option value={LAINNYA}>{LAINNYA}</option>
+            </select>
+          </label>
+
+          {form.kategori_pilihan === LAINNYA && (
+            <label>
+              Kategori kustom
+              <input
+                ref={inputKustomRef}
+                name="kategori_kustom"
+                type="text"
+                value={form.kategori_kustom}
+                onChange={ubahForm}
+                placeholder="Masukkan nama kategori..."
+                maxLength={50}
+                required
+                style={{ fontSize: 14 }}
+              />
+            </label>
+          )}
+
+          <label>
+            Nominal
+            <input
+              name="nominal"
+              type="number"
+              min="1"
+              step="0.01"
+              value={form.nominal}
+              onChange={ubahForm}
+              required
+              style={{ fontSize: 20, fontWeight: 700, textAlign: 'center' }}
+            />
+          </label>
+
+          <label>
+            Tanggal
+            <input name="tanggal" type="date" value={form.tanggal} onChange={ubahForm} required />
+          </label>
+
+          <label>
+            Catatan
+            <input name="catatan" type="text" value={form.catatan} onChange={ubahForm} placeholder="Makan siang" />
+          </label>
+
+          <button type="submit">{idEdit ? 'Simpan Perubahan' : 'Simpan Transaksi'}</button>
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => { setTampilForm(false); setIdEdit(null); setForm(FORM_KOSONG); }}
+          >
+            Batal
+          </button>
+        </form>
+
+        {pesan && <p className="pesan">{pesan}</p>}
+      </section>
+    );
+  }
 
   return (
     <section className="halaman">
-      <h2>Transaksi</h2>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <h2 style={{ margin: 0 }}>Transaksi</h2>
+        <button type="button" className="ghost" style={{ padding: 0 }}>≡</button>
+      </div>
 
-      <form className="form" onSubmit={simpan}>
-        <label>
-          Kategori
-          <select name="kategori_pilihan" value={form.kategori_pilihan} onChange={pilihKategori} required>
-            <option value="" disabled>Pilih kategori</option>
-            {KATEGORI_UTAMA.map((nama) => (
-              <option key={nama} value={nama}>{nama}</option>
-            ))}
-            <option value={LAINNYA}>{LAINNYA}</option>
-          </select>
-        </label>
+      <div className="search-bar">
+        <input
+          type="text"
+          placeholder="Cari transaksi..."
+          value={cari}
+          onChange={(e) => setCari(e.target.value)}
+        />
+        <button type="button" className="secondary">Filter</button>
+      </div>
 
-        {form.kategori_pilihan === LAINNYA && (
-          <label>
-            Kategori kustom
-            <input
-              ref={inputKustomRef}
-              name="kategori_kustom"
-              type="text"
-              value={form.kategori_kustom}
-              onChange={ubahForm}
-              placeholder="Masukkan nama kategori..."
-              maxLength={50}
-              required
-            />
-          </label>
-        )}
-        <label>
-          Tipe
-          <select name="tipe" value={form.tipe} onChange={ubahForm} required>
-            <option value="masuk">masuk</option>
-            <option value="keluar">keluar</option>
-          </select>
-        </label>
-        <label>
-          Nominal
-          <input
-            name="nominal"
-            type="number"
-            min="1"
-            step="0.01"
-            value={form.nominal}
-            onChange={ubahForm}
-            required
-          />
-        </label>
-        <label>
-          Tanggal
-          <input name="tanggal" type="date" value={form.tanggal} onChange={ubahForm} required />
-        </label>
-        <label>
-          Catatan
-          <input name="catatan" type="text" value={form.catatan} onChange={ubahForm} />
-        </label>
-        <div className="tombol-form">
-          <button type="submit">{idEdit ? 'Simpan Perubahan' : 'Tambah Transaksi'}</button>
-          {idEdit && (
-            <button type="button" onClick={() => { setIdEdit(null); setForm(FORM_KOSONG); }}>
-              Batal
-            </button>
-          )}
-        </div>
-      </form>
+      <div className="month-sel">
+        <button type="button">‹</button>
+        <span>{namaBulan(bulanIni)}</span>
+        <button type="button">›</button>
+      </div>
 
-      {pesan && <p className="pesan">{pesan}</p>}
       {memuat ? (
         <p>Memuat transaksi...</p>
       ) : (
-        <table className="tabel">
-          <thead>
-            <tr>
-              <th>Tanggal</th>
-              <th>Kategori</th>
-              <th>Tipe</th>
-              <th>Nominal</th>
-              <th>Catatan</th>
-              <th>Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
-            {daftar.map((item) => (
-              <tr key={item.id}>
-                <td>{item.tanggal}</td>
-                <td>{item.kategori_nama}</td>
-                <td>{item.tipe}</td>
-                <td>{Number(item.nominal).toLocaleString('id-ID')}</td>
-                <td>{item.catatan || '-'}</td>
-                <td>
-                  <button type="button" onClick={() => mulaiEdit(item)}>Edit</button>
-                  <button type="button" onClick={() => hapus(item.id)}>Hapus</button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <>
+          {tanggalUrut.map((tgl) => (
+            <div key={tgl} style={{ display: 'grid', gap: 8 }}>
+              <p style={{ margin: '8px 0 0', fontSize: 11, color: 'var(--gray)', fontWeight: 600 }}>{tgl}</p>
+              {grup[tgl].map((item) => (
+                <div className="list-item" key={item.id}>
+                  <div className="icon" style={{ background: item.tipe === 'masuk' ? 'var(--lavender)' : 'var(--pink)' }}>
+                    {item.kategori_nama?.[0] || '?'}
+                  </div>
+                  <div className="info">
+                    <p className="title">{item.kategori_nama}</p>
+                    <p className="sub">{item.catatan || item.tipe}</p>
+                  </div>
+                  <div style={{ textAlign: 'right', minWidth: 90, whiteSpace: 'nowrap', display: 'inline-block' }}>
+                    <p style={{ margin: 0, fontSize: 10, color: 'var(--gray)', fontWeight: 600, whiteSpace: 'nowrap' }}>
+                      {item.tipe === 'masuk' ? 'Pemasukan' : 'Pengeluaran'}
+                    </p>
+                    <p style={{ margin: '2px 0 0', fontSize: 12, fontWeight: 700, color: item.tipe === 'masuk' ? 'var(--green)' : 'var(--red)', whiteSpace: 'nowrap', display: 'inline-block' }}>
+                      {item.tipe === 'masuk' ? '+' : '-'}{'\u00A0'}Rp{'\u00A0'}{Number(item.nominal).toLocaleString('id-ID')}
+                    </p>
+                  </div>
+                  <div style={{ display: 'flex', gap: 4 }}>
+                    <button type="button" className="ghost" style={{ padding: '4px 8px', fontSize: 11 }} onClick={() => mulaiEdit(item)}>Edit</button>
+                    <button type="button" className="ghost" style={{ padding: '4px 8px', fontSize: 11, color: 'var(--red)' }} onClick={() => hapus(item.id)}>Hapus</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ))}
+
+          <div className="card card-soft" style={{ marginTop: 8 }}>
+            <p style={{ margin: 0, fontSize: 11, color: 'var(--gray2)', fontWeight: 600 }}>Total Pengeluaran Bulan Ini</p>
+            <p style={{ margin: '4px 0 0', fontSize: 20, fontWeight: 700, whiteSpace: 'nowrap' }}>{rupiah(totalKeluar)}</p>
+            <p style={{ margin: '8px 0 0', fontSize: 11, color: 'var(--gray2)', fontWeight: 600 }}>Total Pemasukan Bulan Ini</p>
+            <p style={{ margin: '4px 0 0', fontSize: 20, fontWeight: 700, whiteSpace: 'nowrap', color: 'var(--green)' }}>{rupiah(totalMasuk)}</p>
+            <p style={{ margin: '4px 0 0', fontSize: 11, color: 'var(--gray)' }}>dari batas total</p>
+          </div>
+
+          <button type="button" className="fab" onClick={mulaiTambah}>
+            +  Tambah Transaksi
+          </button>
+        </>
       )}
+
       {!memuat && daftar.length === 0 && <p>Belum ada transaksi.</p>}
+      {pesan && <p className="pesan">{pesan}</p>}
     </section>
   );
 }

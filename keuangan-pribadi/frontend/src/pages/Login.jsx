@@ -1,9 +1,7 @@
 import { useState } from 'react';
 
-// Alamat backend diambil dari .env frontend; fallback untuk menjalankan lokal.
 const API_URL = '';
 
-// Form login: useState menyimpan input, pesan, dan status loading.
 export default function Login({ onLogin, onSwitchToRegister }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -11,14 +9,14 @@ export default function Login({ onLogin, onSwitchToRegister }) {
   const [memuat, setMemuat] = useState(false);
 
   async function tanganiSubmit(event) {
-    event.preventDefault(); // cegah halaman reload saat form dikirim
+    event.preventDefault();
     setPesan('');
     setMemuat(true);
 
     try {
       const respons = await fetch(`${API_URL}/api/auth/login`, {
         method: 'POST',
-        credentials: 'include', // kirim cookie session agar tersimpan di browser
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
       });
@@ -28,7 +26,7 @@ export default function Login({ onLogin, onSwitchToRegister }) {
         setPesan(data.pesan || 'Login gagal');
         return;
       }
-      onLogin(data); // teruskan data pengguna ke App
+      onLogin(data);
     } catch (error) {
       setPesan('Tidak dapat terhubung ke server');
     } finally {
@@ -37,8 +35,9 @@ export default function Login({ onLogin, onSwitchToRegister }) {
   }
 
   return (
-    <section className="halaman">
-      <h2>Login</h2>
+    <section className="card">
+      <h2 style={{ margin: '0 0 4px' }}>Masuk ke akunmu</h2>
+      <p style={{ margin: '0 0 16px' }}>Catat pemasukan dan pengeluaran dengan rapi.</p>
       <form className="form" onSubmit={tanganiSubmit}>
         <label>
           Email
@@ -56,20 +55,26 @@ export default function Login({ onLogin, onSwitchToRegister }) {
             type="password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            placeholder="Minimal 6 karakter"
+            placeholder="••••••••"
             required
           />
         </label>
+        <p style={{ margin: 0, fontSize: 11, color: 'var(--gray)' }}>Minimal 6 karakter</p>
         <button type="submit" disabled={memuat}>
           {memuat ? 'Memproses...' : 'Login'}
         </button>
       </form>
       {pesan && <p className="pesan">{pesan}</p>}
-      <p className="tautan-auth">
-        Belum punya akun?{' '}
-        <button type="button" className="tautan" onClick={onSwitchToRegister}>
-          Daftar
-        </button>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '16px 0' }}>
+        <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
+        <span style={{ fontSize: 11, color: 'var(--gray)' }}>atau</span>
+        <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
+      </div>
+      <button type="button" className="secondary" onClick={onSwitchToRegister}>
+        Daftar Akun
+      </button>
+      <p className="tautan-auth" style={{ textAlign: 'center', marginTop: 16 }}>
+        © 2026 CashTrack · Keuangan Pribadi
       </p>
     </section>
   );

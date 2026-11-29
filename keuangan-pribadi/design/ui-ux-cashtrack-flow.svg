@@ -1,0 +1,750 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1900" viewBox="0 0 1440 1900">
+  <defs>
+    <filter id="shadow_rect_14" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="20" stdDeviation="40" flood-color="rgba(80,60,20,0.12)" />
+    </filter>
+    <filter id="shadow_rect_36" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="20" stdDeviation="40" flood-color="rgba(80,60,20,0.12)" />
+    </filter>
+    <filter id="shadow_rect_63" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="20" stdDeviation="40" flood-color="rgba(80,60,20,0.12)" />
+    </filter>
+    <filter id="shadow_rect_82" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="10" flood-color="rgba(80,60,20,0.10)" />
+    </filter>
+    <filter id="shadow_rect_110" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="20" stdDeviation="40" flood-color="rgba(80,60,20,0.12)" />
+    </filter>
+    <filter id="shadow_rect_158" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="20" stdDeviation="40" flood-color="rgba(80,60,20,0.12)" />
+    </filter>
+    <filter id="shadow_rect_188" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="20" stdDeviation="40" flood-color="rgba(80,60,20,0.12)" />
+    </filter>
+    <filter id="shadow_rect_194" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="20" flood-color="rgba(80,60,20,0.08)" />
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="1440" height="1900" fill="#F3EEE4" />
+  <g id="circle_1">
+    <circle cx="80" cy="80" r="220" fill="#F5D547" stroke="none" />
+  </g>
+  <g id="circle_2">
+    <circle cx="1370" cy="120" r="180" fill="#D9CFF5" stroke="none" />
+  </g>
+  <g id="circle_3">
+    <circle cx="120" cy="1800" r="160" fill="#E6DDF8" stroke="none" />
+  </g>
+  <g id="circle_4">
+    <circle cx="1300" cy="1820" r="240" fill="#F6DCE6" stroke="none" />
+  </g>
+  <g id="circle_5">
+    <circle cx="720" cy="980" r="260" fill="#FFFFFF" stroke="none" />
+  </g>
+  <g id="text_6">
+  </g>
+  <g id="text_7">
+  </g>
+  <g id="rect_8">
+    <rect x="150" y="86" width="180" height="30" rx="15" fill="#FFFFFF" stroke="#E8E1D4" stroke-width="1" />
+  </g>
+  <g id="rect_9">
+    <rect x="342" y="86" width="180" height="30" rx="15" fill="#FFFFFF" stroke="#E8E1D4" stroke-width="1" />
+  </g>
+  <g id="rect_10">
+    <rect x="534" y="86" width="180" height="30" rx="15" fill="#FFFFFF" stroke="#E8E1D4" stroke-width="1" />
+  </g>
+  <g id="rect_11">
+    <rect x="726" y="86" width="180" height="30" rx="15" fill="#FFFFFF" stroke="#E8E1D4" stroke-width="1" />
+  </g>
+  <g id="rect_12">
+    <rect x="918" y="86" width="180" height="30" rx="15" fill="#FFFFFF" stroke="#E8E1D4" stroke-width="1" />
+  </g>
+  <g id="rect_13">
+    <rect x="1110" y="86" width="180" height="30" rx="15" fill="#FFFFFF" stroke="#E8E1D4" stroke-width="1" />
+  </g>
+  <g id="rect_14">
+    <rect x="60" y="140" width="400" height="800" rx="36" fill="#FFFFFF" stroke="#E8E1D4" stroke-width="1.5" filter="url(#shadow_rect_14)" />
+  </g>
+  <g id="text_15">
+  </g>
+  <g id="text_16">
+  </g>
+  <g id="rect_17">
+    <rect x="92" y="192" width="40" height="40" rx="12" fill="#F5D547" stroke="none" />
+  </g>
+  <g id="text_18">
+  </g>
+  <g id="text_19">
+  </g>
+  <g id="text_20">
+  </g>
+  <g id="text_21">
+  </g>
+  <g id="text_22">
+  </g>
+  <g id="text_23">
+  </g>
+  <g id="rect_24">
+    <rect x="92" y="364" width="336" height="48" rx="14" fill="#F7F3EA" stroke="#E8E1D4" stroke-width="1" />
+  </g>
+  <g id="text_25">
+  </g>
+  <g id="text_26">
+  </g>
+  <g id="rect_27">
+    <rect x="92" y="446" width="336" height="48" rx="14" fill="#F7F3EA" stroke="#E8E1D4" stroke-width="1" />
+  </g>
+  <g id="text_28">
+  </g>
+  <g id="text_29">
+  </g>
+  <g id="rect_30">
+    <rect x="92" y="540" width="336" height="50" rx="16" fill="#1F1F1F" stroke="none" />
+  </g>
+  <g id="rect_31">
+    <rect x="92" y="622" width="150" height="1" fill="#E8E1D4" stroke="none" />
+  </g>
+  <g id="text_32">
+  </g>
+  <g id="rect_33">
+    <rect x="278" y="622" width="150" height="1" fill="#E8E1D4" stroke="none" />
+  </g>
+  <g id="rect_34">
+    <rect x="92" y="652" width="336" height="50" rx="16" fill="#FFFFFF" stroke="#1F1F1F" stroke-width="1.2" />
+  </g>
+  <g id="text_35">
+  </g>
+  <g id="rect_36">
+    <rect x="520" y="140" width="400" height="800" rx="36" fill="#FFFFFF" stroke="#E8E1D4" stroke-width="1.5" filter="url(#shadow_rect_36)" />
+  </g>
+  <g id="text_37">
+  </g>
+  <g id="text_38">
+  </g>
+  <g id="text_39">
+  </g>
+  <g id="text_40">
+  </g>
+  <g id="text_41">
+  </g>
+  <g id="text_42">
+  </g>
+  <g id="rect_43">
+    <rect x="552" y="282" width="336" height="46" rx="14" fill="#F7F3EA" stroke="#E8E1D4" stroke-width="1" />
+  </g>
+  <g id="text_44">
+  </g>
+  <g id="text_45">
+  </g>
+  <g id="rect_46">
+    <rect x="552" y="356" width="336" height="46" rx="14" fill="#F7F3EA" stroke="#E8E1D4" stroke-width="1" />
+  </g>
+  <g id="text_47">
+  </g>
+  <g id="text_48">
+  </g>
+  <g id="rect_49">
+    <rect x="552" y="430" width="336" height="46" rx="14" fill="#F7F3EA" stroke="#E8E1D4" stroke-width="1" />
+  </g>
+  <g id="text_50">
+  </g>
+  <g id="text_51">
+  </g>
+  <g id="rect_52">
+    <rect x="552" y="504" width="336" height="46" rx="14" fill="#F7F3EA" stroke="#E8E1D4" stroke-width="1" />
+  </g>
+  <g id="text_53">
+  </g>
+  <g id="text_54">
+  </g>
+  <g id="rect_55">
+    <rect x="552" y="590" width="336" height="50" rx="16" fill="#1F1F1F" stroke="none" />
+  </g>
+  <g id="text_56">
+  </g>
+  <g id="rect_57">
+    <rect x="552" y="710" width="336" height="150" rx="20" fill="#FFF6CC" stroke="none" />
+  </g>
+  <g id="text_58">
+  </g>
+  <g id="text_59">
+  </g>
+  <g id="text_60">
+  </g>
+  <g id="text_61">
+  </g>
+  <g id="text_62">
+  </g>
+  <g id="rect_63">
+    <rect x="980" y="140" width="400" height="800" rx="36" fill="#FFFFFF" stroke="#E8E1D4" stroke-width="1.5" filter="url(#shadow_rect_63)" />
+  </g>
+  <g id="text_64">
+  </g>
+  <g id="text_65">
+  </g>
+  <g id="circle_66">
+    <circle cx="1032" cy="200" r="18" fill="#E6DDF8" stroke="none" />
+  </g>
+  <g id="text_67">
+  </g>
+  <g id="text_68">
+  </g>
+  <g id="text_69">
+  </g>
+  <g id="text_70">
+  </g>
+  <g id="text_71">
+  </g>
+  <g id="rect_72">
+    <rect x="1004" y="240" width="352" height="200" rx="24" fill="#F5D547" stroke="none" />
+  </g>
+  <g id="text_73">
+  </g>
+  <g id="text_74">
+  </g>
+  <g id="text_75">
+  </g>
+  <g id="rect_76">
+    <rect x="1028" y="332" width="304" height="50" rx="14" fill="#FFFFFF" stroke="none" />
+  </g>
+  <g id="text_77">
+  </g>
+  <g id="rect_78">
+    <rect x="1028" y="394" width="304" height="36" rx="18" fill="#1F1F1F" stroke="none" />
+  </g>
+  <g id="text_79">
+  </g>
+  <g id="text_80">
+  </g>
+  <g id="rect_81">
+    <rect x="1012" y="520" width="336" height="36" rx="18" fill="#F7F3EA" stroke="none" />
+  </g>
+  <g id="rect_82">
+    <rect x="1014" y="522" width="166" height="32" rx="16" fill="#FFFFFF" stroke="none" filter="url(#shadow_rect_82)" />
+  </g>
+  <g id="text_83">
+  </g>
+  <g id="text_84">
+  </g>
+  <g id="rect_85">
+    <rect x="1012" y="572" width="336" height="64" rx="16" fill="#FFFFFF" stroke="#E8E1D4" stroke-width="1" />
+  </g>
+  <g id="circle_86">
+    <circle cx="1036" cy="604" r="16" fill="#E6DDF8" stroke="none" />
+  </g>
+  <g id="text_87">
+  </g>
+  <g id="text_88">
+  </g>
+  <g id="text_89">
+  </g>
+  <g id="text_90">
+  </g>
+  <g id="rect_91">
+    <rect x="1012" y="644" width="336" height="64" rx="16" fill="#FFFFFF" stroke="#E8E1D4" stroke-width="1" />
+  </g>
+  <g id="circle_92">
+    <circle cx="1036" cy="676" r="16" fill="#E6DDF8" stroke="none" />
+  </g>
+  <g id="text_93">
+  </g>
+  <g id="text_94">
+  </g>
+  <g id="text_95">
+  </g>
+  <g id="text_96">
+  </g>
+  <g id="rect_97">
+    <rect x="1012" y="716" width="336" height="64" rx="16" fill="#FFFFFF" stroke="#E8E1D4" stroke-width="1" />
+  </g>
+  <g id="circle_98">
+    <circle cx="1036" cy="748" r="16" fill="#F6DCE6" stroke="none" />
+  </g>
+  <g id="text_99">
+  </g>
+  <g id="text_100">
+  </g>
+  <g id="text_101">
+  </g>
+  <g id="text_102">
+  </g>
+  <g id="rect_103">
+    <rect x="1012" y="788" width="336" height="64" rx="16" fill="#FFFFFF" stroke="#E8E1D4" stroke-width="1" />
+  </g>
+  <g id="circle_104">
+    <circle cx="1036" cy="820" r="16" fill="#F6DCE6" stroke="none" />
+  </g>
+  <g id="text_105">
+  </g>
+  <g id="text_106">
+  </g>
+  <g id="text_107">
+  </g>
+  <g id="text_108">
+  </g>
+  <g id="rect_109">
+    <rect x="1012" y="868" width="336" height="44" rx="14" fill="#FFFFFF" stroke="#E8E1D4" stroke-width="1" />
+  </g>
+  <g id="rect_110">
+    <rect x="60" y="1020" width="400" height="800" rx="36" fill="#FFFFFF" stroke="#E8E1D4" stroke-width="1.5" filter="url(#shadow_rect_110)" />
+  </g>
+  <g id="text_111">
+  </g>
+  <g id="text_112">
+  </g>
+  <g id="text_113">
+  </g>
+  <g id="text_114">
+  </g>
+  <g id="text_115">
+  </g>
+  <g id="rect_116">
+    <rect x="84" y="1116" width="240" height="40" rx="12" fill="#F7F3EA" stroke="#E8E1D4" stroke-width="1" />
+  </g>
+  <g id="text_117">
+  </g>
+  <g id="rect_118">
+    <rect x="336" y="1116" width="100" height="40" rx="12" fill="#1F1F1F" stroke="none" />
+  </g>
+  <g id="rect_119">
+    <rect x="84" y="1168" width="352" height="34" rx="17" fill="#FFFFFF" stroke="#E8E1D4" stroke-width="1" />
+  </g>
+  <g id="text_120">
+  </g>
+  <g id="text_121">
+  </g>
+  <g id="text_122">
+  </g>
+  <g id="text_123">
+  </g>
+  <g id="rect_124">
+    <rect x="84" y="1232" width="352" height="64" rx="16" fill="#FFFFFF" stroke="#E8E1D4" stroke-width="1" />
+  </g>
+  <g id="circle_125">
+    <circle cx="112" cy="1264" r="16" fill="#F6DCE6" stroke="none" />
+  </g>
+  <g id="text_126">
+  </g>
+  <g id="text_127">
+  </g>
+  <g id="text_128">
+  </g>
+  <g id="text_129">
+  </g>
+  <g id="text_130">
+  </g>
+  <g id="rect_131">
+    <rect x="84" y="1316" width="352" height="64" rx="16" fill="#FFFFFF" stroke="#E8E1D4" stroke-width="1" />
+  </g>
+  <g id="circle_132">
+    <circle cx="112" cy="1348" r="16" fill="#E6DDF8" stroke="none" />
+  </g>
+  <g id="text_133">
+  </g>
+  <g id="text_134">
+  </g>
+  <g id="text_135">
+  </g>
+  <g id="text_136">
+  </g>
+  <g id="text_137">
+  </g>
+  <g id="rect_138">
+    <rect x="84" y="1400" width="352" height="64" rx="16" fill="#FFFFFF" stroke="#E8E1D4" stroke-width="1" />
+  </g>
+  <g id="circle_139">
+    <circle cx="112" cy="1432" r="16" fill="#E6DDF8" stroke="none" />
+  </g>
+  <g id="text_140">
+  </g>
+  <g id="text_141">
+  </g>
+  <g id="text_142">
+  </g>
+  <g id="text_143">
+  </g>
+  <g id="text_144">
+  </g>
+  <g id="rect_145">
+    <rect x="84" y="1484" width="352" height="64" rx="16" fill="#FFFFFF" stroke="#E8E1D4" stroke-width="1" />
+  </g>
+  <g id="circle_146">
+    <circle cx="112" cy="1516" r="16" fill="#E6DDF8" stroke="none" />
+  </g>
+  <g id="text_147">
+  </g>
+  <g id="text_148">
+  </g>
+  <g id="text_149">
+  </g>
+  <g id="text_150">
+  </g>
+  <g id="rect_151">
+    <rect x="84" y="1540" width="352" height="110" rx="20" fill="#FFF6CC" stroke="none" />
+  </g>
+  <g id="text_152">
+  </g>
+  <g id="text_153">
+  </g>
+  <g id="text_154">
+  </g>
+  <g id="rect_155">
+    <rect x="108" y="1636" width="304" height="6" rx="3" fill="#E8E1D4" stroke="none" />
+  </g>
+  <g id="rect_156">
+    <rect x="108" y="1636" width="228" height="6" rx="3" fill="#D64550" stroke="none" />
+  </g>
+  <g id="rect_157">
+    <rect x="84" y="1740" width="352" height="48" rx="16" fill="#1F1F1F" stroke="none" />
+  </g>
+  <g id="rect_158">
+    <rect x="520" y="1020" width="400" height="800" rx="36" fill="#FFFFFF" stroke="#E8E1D4" stroke-width="1.5" filter="url(#shadow_rect_158)" />
+  </g>
+  <g id="text_159">
+  </g>
+  <g id="text_160">
+  </g>
+  <g id="text_161">
+  </g>
+  <g id="text_162">
+  </g>
+  <g id="text_163">
+  </g>
+  <g id="text_164">
+  </g>
+  <g id="rect_165">
+    <rect x="552" y="1136" width="336" height="40" rx="20" fill="#F7F3EA" stroke="none" />
+  </g>
+  <g id="rect_166">
+    <rect x="722" y="1138" width="164" height="36" rx="18" fill="#F6DCE6" stroke="none" />
+  </g>
+  <g id="text_167">
+  </g>
+  <g id="text_168">
+  </g>
+  <g id="text_169">
+  </g>
+  <g id="rect_170">
+    <rect x="552" y="1218" width="336" height="48" rx="14" fill="#F7F3EA" stroke="#E8E1D4" stroke-width="1" />
+  </g>
+  <g id="text_171">
+  </g>
+  <g id="text_172">
+  </g>
+  <g id="text_173">
+  </g>
+  <g id="rect_174">
+    <rect x="552" y="1304" width="336" height="60" rx="14" fill="#FFFFFF" stroke="#1F1F1F" stroke-width="1.5" />
+  </g>
+  <g id="text_175">
+  </g>
+  <g id="text_176">
+  </g>
+  <g id="text_177">
+  </g>
+  <g id="rect_178">
+    <rect x="552" y="1404" width="336" height="48" rx="14" fill="#F7F3EA" stroke="#E8E1D4" stroke-width="1" />
+  </g>
+  <g id="text_179">
+  </g>
+  <g id="text_180">
+  </g>
+  <g id="text_181">
+  </g>
+  <g id="rect_182">
+    <rect x="552" y="1490" width="336" height="48" rx="14" fill="#F7F3EA" stroke="#E8E1D4" stroke-width="1" />
+  </g>
+  <g id="text_183">
+  </g>
+  <g id="rect_184">
+    <rect x="552" y="1564" width="336" height="56" rx="14" fill="#E6DDF8" stroke="none" />
+  </g>
+  <g id="text_185">
+  </g>
+  <g id="rect_186">
+    <rect x="552" y="1640" width="336" height="50" rx="16" fill="#1F1F1F" stroke="none" />
+  </g>
+  <g id="text_187">
+  </g>
+  <g id="rect_188">
+    <rect x="980" y="1020" width="400" height="800" rx="36" fill="#FFFFFF" stroke="#E8E1D4" stroke-width="1.5" filter="url(#shadow_rect_188)" />
+  </g>
+  <g id="text_189">
+  </g>
+  <g id="text_190">
+  </g>
+  <g id="text_191">
+  </g>
+  <g id="text_192">
+  </g>
+  <g id="text_193">
+  </g>
+  <g id="rect_194">
+    <rect x="1004" y="1116" width="352" height="560" rx="20" fill="#FFFFFF" stroke="#E8E1D4" stroke-width="1" filter="url(#shadow_rect_194)" />
+  </g>
+  <g id="text_195">
+  </g>
+  <g id="text_196">
+  </g>
+  <g id="rect_197">
+    <rect x="1020" y="1180" width="320" height="1" fill="#E8E1D4" stroke="none" />
+  </g>
+  <g id="rect_198">
+    <rect x="1020" y="1196" width="152" height="70" rx="12" fill="#E6DDF8" stroke="none" />
+  </g>
+  <g id="text_199">
+  </g>
+  <g id="text_200">
+  </g>
+  <g id="rect_201">
+    <rect x="1188" y="1196" width="152" height="70" rx="12" fill="#F6DCE6" stroke="none" />
+  </g>
+  <g id="text_202">
+  </g>
+  <g id="text_203">
+  </g>
+  <g id="rect_204">
+    <rect x="1020" y="1278" width="152" height="70" rx="12" fill="#FFF6CC" stroke="none" />
+  </g>
+  <g id="text_205">
+  </g>
+  <g id="text_206">
+  </g>
+  <g id="rect_207">
+    <rect x="1188" y="1278" width="152" height="70" rx="12" fill="#F5D547" stroke="none" />
+  </g>
+  <g id="text_208">
+  </g>
+  <g id="text_209">
+  </g>
+  <g id="text_210">
+  </g>
+  <g id="text_211">
+  </g>
+  <g id="text_212">
+  </g>
+  <g id="rect_213">
+    <rect x="1020" y="1382" width="320" height="1" fill="#E8E1D4" stroke="none" />
+  </g>
+  <g id="text_214">
+  </g>
+  <g id="text_215">
+  </g>
+  <g id="text_216">
+  </g>
+  <g id="text_217">
+  </g>
+  <g id="text_218">
+  </g>
+  <g id="text_219">
+  </g>
+  <g id="text_220">
+  </g>
+  <g id="text_221">
+  </g>
+  <g id="text_222">
+  </g>
+  <g id="text_223">
+  </g>
+  <g id="text_224">
+  </g>
+  <g id="text_225">
+  </g>
+  <g id="rect_226">
+    <rect x="1020" y="1510" width="320" height="1" fill="#E8E1D4" stroke="none" />
+  </g>
+  <g id="text_227">
+  </g>
+  <g id="text_228">
+  </g>
+  <g id="text_229">
+  </g>
+  <g id="rect_230">
+    <rect x="1004" y="1700" width="352" height="50" rx="16" fill="#1F1F1F" stroke="none" />
+  </g>
+  <g id="rect_231">
+    <rect x="1028" y="1714" width="34" height="22" rx="6" fill="#D64550" stroke="none" />
+  </g>
+  <g id="text_232">
+  </g>
+  <g id="text_233">
+  </g>
+  <g id="text_234">
+  </g>
+  <text x="120" y="38" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="22" font-weight="bold" fill="#1F1F1F">CashTrack</text>
+  <text x="400" y="60" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="11" font-weight="normal" fill="#6B5A3E">Alur Lengkap · Login sampai Unduh Laporan</text>
+  <text x="240" y="101" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="bold" fill="#6B5A3E">01 · Login</text>
+  <text x="432" y="101" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="bold" fill="#6B5A3E">02 · Daftar</text>
+  <text x="624" y="101" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="bold" fill="#6B5A3E">03 · Atur Batas</text>
+  <text x="816" y="101" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="bold" fill="#6B5A3E">04 · Transaksi</text>
+  <text x="1008" y="101" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="bold" fill="#6B5A3E">05 · Form</text>
+  <text x="1200" y="101" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="bold" fill="#6B5A3E">06 · PDF</text>
+  <text x="88" y="162" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="8" font-weight="bold" fill="#1F1F1F">9:41</text>
+  <text x="432" y="162" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="7" font-weight="normal" fill="#1F1F1F">●●●</text>
+  <text x="112" y="212" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="20" font-weight="bold" fill="#1F1F1F">C</text>
+  <text x="190.98" y="204" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="18" font-weight="bold" fill="#1F1F1F">CashTrack</text>
+  <text x="182.16" y="224" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="9" font-weight="normal" fill="#8A8A8A">Keuangan Pribadi</text>
+  <text x="260" y="290" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="24" font-weight="bold" fill="#1F1F1F">Masuk ke akunmu</text>
+  <text x="260" y="318" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="normal" fill="#8A8A8A">Catat pemasukan dan pengeluaran dengan rapi.</text>
+  <text x="260" y="352" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="bold" fill="#1F1F1F">Email</text>
+  <text x="260" y="388" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="11" font-weight="normal" fill="#8A8A8A">nama@example.com</text>
+  <text x="260" y="434" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="bold" fill="#1F1F1F">Password</text>
+  <text x="260" y="470" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="14" font-weight="normal" fill="#8A8A8A">••••••••</text>
+  <text x="260" y="512" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="9" font-weight="normal" fill="#8A8A8A">Minimal 6 karakter</text>
+  <text x="260" y="565" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="13" font-weight="bold" fill="#FFFFFF">Login</text>
+  <text x="260" y="622" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="9" font-weight="normal" fill="#8A8A8A">atau</text>
+  <text x="260" y="677" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="13" font-weight="bold" fill="#1F1F1F">Daftar Akun</text>
+  <text x="260" y="890" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="9" font-weight="normal" fill="#8A8A8A">© 2026 CashTrack · Keuangan Pribadi</text>
+  <text x="548" y="162" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="8" font-weight="bold" fill="#1F1F1F">9:41</text>
+  <text x="892" y="162" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="7" font-weight="normal" fill="#1F1F1F">●●●</text>
+  <text x="548" y="200" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="14" font-weight="bold" fill="#1F1F1F">←</text>
+  <text x="720" y="200" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="18" font-weight="bold" fill="#1F1F1F">Daftar Akun</text>
+  <text x="720" y="230" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="normal" fill="#8A8A8A">Buat akun untuk mulai mencatat.</text>
+  <text x="720" y="270" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="bold" fill="#1F1F1F">Nama</text>
+  <text x="720" y="305" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="normal" fill="#8A8A8A">Nama lengkap</text>
+  <text x="720" y="344" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="bold" fill="#1F1F1F">Email</text>
+  <text x="720" y="379" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="normal" fill="#8A8A8A">nama@example.com</text>
+  <text x="720" y="418" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="bold" fill="#1F1F1F">Password</text>
+  <text x="720" y="453" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="normal" fill="#8A8A8A">Minimal 6 karakter</text>
+  <text x="720" y="492" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="bold" fill="#1F1F1F">Konfirmasi Password</text>
+  <text x="720" y="527" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="normal" fill="#8A8A8A">Ulangi password</text>
+  <text x="720" y="564" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="9" font-weight="normal" fill="#8A8A8A">Password minimal 6 karakter</text>
+  <text x="720" y="615" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="13" font-weight="bold" fill="#FFFFFF">Daftar</text>
+  <text x="720" y="670" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="normal" fill="#8A8A8A">Sudah punya akun? Login</text>
+  <text x="720" y="736" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="11" font-weight="bold" fill="#1F1F1F">Kenapa CashTrack?</text>
+  <text x="642.25" y="764" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="normal" fill="#1F1F1F">✓  Catat transaksi harian</text>
+  <text x="647.55" y="788" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="normal" fill="#1F1F1F">✓  Atur batas total bulanan</text>
+  <text x="629" y="812" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="normal" fill="#1F1F1F">✓  Unduh laporan PDF</text>
+  <text x="720" y="900" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="9" font-weight="normal" fill="#8A8A8A">© 2026 CashTrack · Keuangan Pribadi</text>
+  <text x="1008" y="162" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="8" font-weight="bold" fill="#1F1F1F">9:41</text>
+  <text x="1352" y="162" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="7" font-weight="normal" fill="#1F1F1F">●●●</text>
+  <text x="1032" y="200" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="bold" fill="#6B5A3E">UF</text>
+  <text x="1073.925" y="190" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="9" font-weight="normal" fill="#8A8A8A">Halo,</text>
+  <text x="1098.54" y="208" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="14" font-weight="bold" fill="#1F1F1F">Uji Final</text>
+  <text x="1328" y="200" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="13" font-weight="normal" fill="#1F1F1F">🔔</text>
+  <text x="1356" y="200" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="14" font-weight="bold" fill="#1F1F1F">≡</text>
+  <text x="1180" y="266" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="9" font-weight="normal" fill="#6B5A00">Langkah 1 dari 2</text>
+  <text x="1180" y="292" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="16" font-weight="bold" fill="#1F1F1F">Tentukan Batas Total</text>
+  <text x="1180" y="314" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="9" font-weight="normal" fill="#6B5A00">Batas pengeluaran bulan ini</text>
+  <text x="1180" y="357" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="18" font-weight="bold" fill="#1F1F1F">Rp 2.000.000</text>
+  <text x="1180" y="412" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="bold" fill="#FFFFFF">Simpan Batas</text>
+  <text x="1180" y="480" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="14" font-weight="bold" fill="#1F1F1F">Kelompok Kategori</text>
+  <text x="1180" y="500" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="9" font-weight="normal" fill="#8A8A8A">Pilih grup untuk tiap kategori</text>
+  <text x="1097" y="538" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="bold" fill="#1F1F1F">Harian</text>
+  <text x="1263" y="538" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="normal" fill="#8A8A8A">Urgent</text>
+  <text x="1036" y="604" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="11" font-weight="bold" fill="#1F1F1F">M</text>
+  <text x="1079.95" y="596" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="11" font-weight="bold" fill="#1F1F1F">Makan</text>
+  <text x="1078.31" y="616" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="9" font-weight="normal" fill="#8A8A8A">Harian</text>
+  <text x="1328" y="604" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="16" font-weight="bold" fill="#8A8A8A">›</text>
+  <text x="1036" y="676" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="11" font-weight="bold" fill="#1F1F1F">T</text>
+  <text x="1092.71" y="668" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="11" font-weight="bold" fill="#1F1F1F">Transport</text>
+  <text x="1078.31" y="688" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="9" font-weight="normal" fill="#8A8A8A">Harian</text>
+  <text x="1328" y="676" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="16" font-weight="bold" fill="#8A8A8A">›</text>
+  <text x="1036" y="748" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="11" font-weight="bold" fill="#1F1F1F">B</text>
+  <text x="1086.33" y="740" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="11" font-weight="bold" fill="#1F1F1F">Belanja</text>
+  <text x="1078.31" y="760" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="9" font-weight="normal" fill="#8A8A8A">Urgent</text>
+  <text x="1328" y="748" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="16" font-weight="bold" fill="#8A8A8A">›</text>
+  <text x="1036" y="820" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="11" font-weight="bold" fill="#1F1F1F">H</text>
+  <text x="1086.33" y="812" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="11" font-weight="bold" fill="#1F1F1F">Hiburan</text>
+  <text x="1078.31" y="832" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="9" font-weight="normal" fill="#8A8A8A">Urgent</text>
+  <text x="1328" y="820" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="16" font-weight="bold" fill="#8A8A8A">›</text>
+  <text x="1180" y="890" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="bold" fill="#6B5A3E">+  Tambah Kategori</text>
+  <text x="88" y="1042" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="8" font-weight="bold" fill="#1F1F1F">9:41</text>
+  <text x="432" y="1042" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="7" font-weight="normal" fill="#1F1F1F">●●●</text>
+  <text x="88" y="1080" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="14" font-weight="bold" fill="#1F1F1F">←</text>
+  <text x="260" y="1080" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="18" font-weight="bold" fill="#1F1F1F">Transaksi</text>
+  <text x="436" y="1080" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="14" font-weight="bold" fill="#1F1F1F">≡</text>
+  <text x="145.05" y="1136" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="normal" fill="#8A8A8A">Cari transaksi...</text>
+  <text x="386" y="1136" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="bold" fill="#FFFFFF">Filter</text>
+  <text x="260" y="1185" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="bold" fill="#1F1F1F">November 2026</text>
+  <text x="104" y="1185" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="14" font-weight="bold" fill="#8A8A8A">‹</text>
+  <text x="416" y="1185" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="14" font-weight="bold" fill="#8A8A8A">›</text>
+  <text x="106.31" y="1220" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="9" font-weight="normal" fill="#8A8A8A">20 Nov</text>
+  <text x="112" y="1264" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="11" font-weight="bold" fill="#1F1F1F">M</text>
+  <text x="155.95" y="1256" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="11" font-weight="bold" fill="#1F1F1F">Makan</text>
+  <text x="182.4" y="1276" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="8" font-weight="normal" fill="#8A8A8A">Harian · makan siang</text>
+  <text x="374.3" y="1264" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="bold" fill="#D64550">-Rp 1.200.000</text>
+  <text x="106.31" y="1304" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="9" font-weight="normal" fill="#8A8A8A">18 Nov</text>
+  <text x="112" y="1348" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="11" font-weight="bold" fill="#1F1F1F">K</text>
+  <text x="168.71" y="1340" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="11" font-weight="bold" fill="#1F1F1F">Kesehatan</text>
+  <text x="173.92000000000002" y="1360" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="8" font-weight="normal" fill="#8A8A8A">Urgent · kontrol</text>
+  <text x="380.1" y="1348" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="bold" fill="#D64550">-Rp 300.000</text>
+  <text x="106.31" y="1388" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="9" font-weight="normal" fill="#8A8A8A">01 Nov</text>
+  <text x="112" y="1432" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="11" font-weight="bold" fill="#1F1F1F">G</text>
+  <text x="152.76" y="1424" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="11" font-weight="bold" fill="#1F1F1F">Gaji</text>
+  <text x="190.88" y="1444" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="8" font-weight="normal" fill="#8A8A8A">Pemasukan · gaji bulanan</text>
+  <text x="374.3" y="1432" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="bold" fill="#2E9E5B">+Rp 8.500.000</text>
+  <text x="106.31" y="1472" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="9" font-weight="normal" fill="#8A8A8A">15 Nov</text>
+  <text x="112" y="1516" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="11" font-weight="bold" fill="#1F1F1F">T</text>
+  <text x="168.71" y="1508" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="11" font-weight="bold" fill="#1F1F1F">Transport</text>
+  <text x="171.8" y="1528" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="8" font-weight="normal" fill="#8A8A8A">Harian · bensin</text>
+  <text x="397.5" y="1516" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="bold" fill="#D64550">-Rp 0</text>
+  <text x="260" y="1566" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="9" font-weight="normal" fill="#6B5A00">Total Pengeluaran Bulan Ini</text>
+  <text x="260" y="1596" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="20" font-weight="bold" fill="#1F1F1F">-Rp 1.500.000</text>
+  <text x="260" y="1622" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="9" font-weight="normal" fill="#8A8A8A">dari batas total Rp 2.000.000</text>
+  <text x="260" y="1764" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="12" font-weight="bold" fill="#FFFFFF">+  Tambah Transaksi</text>
+  <text x="548" y="1042" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="8" font-weight="bold" fill="#1F1F1F">9:41</text>
+  <text x="892" y="1042" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="7" font-weight="normal" fill="#1F1F1F">●●●</text>
+  <text x="548" y="1080" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="14" font-weight="bold" fill="#1F1F1F">←</text>
+  <text x="720" y="1080" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="18" font-weight="bold" fill="#1F1F1F">Tambah Transaksi</text>
+  <text x="880" y="1080" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="bold" fill="#6B5A3E">Simpan</text>
+  <text x="720" y="1124" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="bold" fill="#1F1F1F">Tipe Transaksi</text>
+  <text x="636" y="1156" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="normal" fill="#8A8A8A">Masuk</text>
+  <text x="804" y="1156" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="bold" fill="#8A4A62">Keluar</text>
+  <text x="720" y="1206" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="bold" fill="#1F1F1F">Kategori</text>
+  <text x="720" y="1242" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="11" font-weight="bold" fill="#1F1F1F">Makan (Harian)</text>
+  <text x="864" y="1242" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="14" font-weight="bold" fill="#8A8A8A">⌄</text>
+  <text x="720" y="1292" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="bold" fill="#1F1F1F">Nominal</text>
+  <text x="578.96" y="1334" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="12" font-weight="bold" fill="#8A8A8A">Rp</text>
+  <text x="730" y="1334" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="22" font-weight="bold" fill="#1F1F1F">1.200.000</text>
+  <text x="720" y="1392" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="bold" fill="#1F1F1F">Tanggal</text>
+  <text x="720" y="1428" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="11" font-weight="normal" fill="#1F1F1F">20 November 2026</text>
+  <text x="864" y="1428" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="13" font-weight="normal" fill="#8A8A8A">▣</text>
+  <text x="720" y="1478" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="bold" fill="#1F1F1F">Catatan</text>
+  <text x="720" y="1514" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="11" font-weight="normal" fill="#8A8A8A">Makan siang</text>
+  <text x="720" y="1592" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="9" font-weight="bold" fill="#5B4A8A">Transaksi ini masuk ke grup Harian</text>
+  <text x="720" y="1665" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="12" font-weight="bold" fill="#FFFFFF">Simpan Transaksi</text>
+  <text x="720" y="1720" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="normal" fill="#8A8A8A">Batal</text>
+  <text x="1008" y="1042" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="8" font-weight="bold" fill="#1F1F1F">9:41</text>
+  <text x="1352" y="1042" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="7" font-weight="normal" fill="#1F1F1F">●●●</text>
+  <text x="1008" y="1080" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="14" font-weight="bold" fill="#1F1F1F">←</text>
+  <text x="1180" y="1080" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="18" font-weight="bold" fill="#1F1F1F">Laporan</text>
+  <text x="1356" y="1080" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="14" font-weight="bold" fill="#1F1F1F">≡</text>
+  <text x="1180" y="1144" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="14" font-weight="bold" fill="#1F1F1F">Laporan Keuangan</text>
+  <text x="1180" y="1164" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="9" font-weight="normal" fill="#8A8A8A">November 2026</text>
+  <text x="1096" y="1216" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="8" font-weight="normal" fill="#5B4A8A">Pemasukan</text>
+  <text x="1096" y="1242" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="11" font-weight="bold" fill="#1F1F1F">+Rp 8.500.000</text>
+  <text x="1264" y="1216" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="8" font-weight="normal" fill="#8A4A62">Pengeluaran</text>
+  <text x="1264" y="1242" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="11" font-weight="bold" fill="#1F1F1F">-Rp 1.500.000</text>
+  <text x="1096" y="1298" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="8" font-weight="normal" fill="#6B5A00">Saldo</text>
+  <text x="1096" y="1324" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="11" font-weight="bold" fill="#1F1F1F">Rp 7.000.000</text>
+  <text x="1264" y="1298" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="8" font-weight="normal" fill="#6B5A00">Batas Total</text>
+  <text x="1264" y="1324" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="11" font-weight="bold" fill="#1F1F1F">Rp 2.000.000</text>
+  <text x="1040.24" y="1370" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="8" font-weight="bold" fill="#8A8A8A">Tanggal</text>
+  <text x="1128.56" y="1370" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="8" font-weight="bold" fill="#8A8A8A">Kategori</text>
+  <text x="1319.76" y="1370" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="8" font-weight="bold" fill="#8A8A8A">Nominal</text>
+  <text x="1036.72" y="1402" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="8" font-weight="normal" fill="#8A8A8A">20 Nov</text>
+  <text x="1121.6" y="1402" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="8" font-weight="bold" fill="#1F1F1F">Makan</text>
+  <text x="1305.84" y="1402" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="8" font-weight="bold" fill="#D64550">-Rp 1.200.000</text>
+  <text x="1036.72" y="1430" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="8" font-weight="normal" fill="#8A8A8A">18 Nov</text>
+  <text x="1130.88" y="1430" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="8" font-weight="bold" fill="#1F1F1F">Kesehatan</text>
+  <text x="1310.48" y="1430" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="8" font-weight="bold" fill="#D64550">-Rp 300.000</text>
+  <text x="1036.72" y="1458" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="8" font-weight="normal" fill="#8A8A8A">01 Nov</text>
+  <text x="1119.28" y="1458" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="8" font-weight="bold" fill="#1F1F1F">Gaji</text>
+  <text x="1305.84" y="1458" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="8" font-weight="bold" fill="#2E9E5B">+Rp 8.500.000</text>
+  <text x="1036.72" y="1486" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="8" font-weight="normal" fill="#8A8A8A">15 Nov</text>
+  <text x="1130.88" y="1486" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="8" font-weight="bold" fill="#1F1F1F">Transport</text>
+  <text x="1324.4" y="1486" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="8" font-weight="bold" fill="#D64550">-Rp 0</text>
+  <text x="1063.44" y="1530" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="8" font-weight="bold" fill="#1F1F1F">Total Pengeluaran</text>
+  <text x="1302.07" y="1530" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="9" font-weight="bold" fill="#D64550">-Rp 1.500.000</text>
+  <text x="1180" y="1630" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="8" font-weight="normal" fill="#8A8A8A">Dibuat oleh CashTrack</text>
+  <text x="1045" y="1725" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="7" font-weight="bold" fill="#FFFFFF">PDF</text>
+  <text x="1200" y="1725" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="12" font-weight="bold" fill="#FFFFFF">Unduh Laporan PDF</text>
+  <text x="1180" y="1768" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="9" font-weight="normal" fill="#8A8A8A">File akan diunduh ke perangkatmu</text>
+  <rect x="92" y="740" width="336" height="90" rx="20" fill="#F7F3EA"/>
+  <circle cx="120" cy="785" r="16" fill="#E6DDF8"/>
+  <text x="120" y="785" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-size="12" font-weight="bold" fill="#5B4A8A">✓</text>
+  <text x="148" y="772" text-anchor="start" dominant-baseline="middle" font-family="Inter" font-size="10" font-weight="bold" fill="#1F1F1F">Data kamu aman</text>
+  <text x="148" y="792" text-anchor="start" dominant-baseline="middle" font-family="Inter" font-size="8" font-weight="normal" fill="#8A8A8A">Hanya kamu yang bisa melihat catatan ini.</text>
+</svg>

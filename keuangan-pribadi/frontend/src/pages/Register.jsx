@@ -1,9 +1,7 @@
 import { useState } from 'react';
 
-// Alamat backend diambil dari proxy Vite; fallback untuk menjalankan lokal.
 const API_URL = '';
 
-// Form registrasi: membuat akun baru lalu otomatis login.
 export default function Register({ onLogin, onSwitchToLogin }) {
   const [nama, setNama] = useState('');
   const [email, setEmail] = useState('');
@@ -13,7 +11,7 @@ export default function Register({ onLogin, onSwitchToLogin }) {
   const [memuat, setMemuat] = useState(false);
 
   async function tanganiSubmit(event) {
-    event.preventDefault(); // cegah halaman reload saat form dikirim
+    event.preventDefault();
     setPesan('');
 
     if (password !== konfirmasi) {
@@ -30,7 +28,7 @@ export default function Register({ onLogin, onSwitchToLogin }) {
     try {
       const respons = await fetch(`${API_URL}/api/auth/register`, {
         method: 'POST',
-        credentials: 'include', // kirim cookie session agar tersimpan di browser
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ nama, email, password }),
       });
@@ -40,7 +38,7 @@ export default function Register({ onLogin, onSwitchToLogin }) {
         setPesan(data.pesan || 'Registrasi gagal');
         return;
       }
-      onLogin(data); // akun dibuat dan langsung login
+      onLogin(data);
     } catch (error) {
       setPesan('Tidak dapat terhubung ke server');
     } finally {
@@ -49,8 +47,12 @@ export default function Register({ onLogin, onSwitchToLogin }) {
   }
 
   return (
-    <section className="halaman">
-      <h2>Daftar Akun</h2>
+    <section className="card">
+      <button type="button" className="ghost" onClick={onSwitchToLogin} style={{ alignSelf: 'flex-start', padding: 0, marginBottom: 8 }}>
+        ←
+      </button>
+      <h2 style={{ margin: '0 0 4px' }}>Daftar Akun</h2>
+      <p style={{ margin: '0 0 16px' }}>Buat akun untuk mulai mencatat.</p>
       <form className="form" onSubmit={tanganiSubmit}>
         <label>
           Nama
@@ -92,16 +94,26 @@ export default function Register({ onLogin, onSwitchToLogin }) {
             required
           />
         </label>
+        <p style={{ margin: 0, fontSize: 11, color: 'var(--gray)' }}>Password minimal 6 karakter</p>
         <button type="submit" disabled={memuat}>
           {memuat ? 'Memproses...' : 'Daftar'}
         </button>
       </form>
       {pesan && <p className="pesan">{pesan}</p>}
-      <p className="tautan-auth">
+      <p className="tautan-auth" style={{ textAlign: 'center' }}>
         Sudah punya akun?{' '}
         <button type="button" className="tautan" onClick={onSwitchToLogin}>
           Login
         </button>
+      </p>
+      <div className="card-soft" style={{ padding: 16, borderRadius: 'var(--radius-md)', marginTop: 16 }}>
+        <p style={{ margin: '0 0 8px', fontSize: 12, fontWeight: 700 }}>Kenapa CashTrack?</p>
+        <p style={{ margin: '2px 0', fontSize: 12 }}>✓  Catat transaksi harian</p>
+        <p style={{ margin: '2px 0', fontSize: 12 }}>✓  Atur batas total bulanan</p>
+        <p style={{ margin: '2px 0', fontSize: 12 }}>✓  Unduh laporan PDF</p>
+      </div>
+      <p className="tautan-auth" style={{ textAlign: 'center', marginTop: 16 }}>
+        © 2026 CashTrack · Keuangan Pribadi
       </p>
     </section>
   );

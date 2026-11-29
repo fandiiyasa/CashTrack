@@ -1,18 +1,15 @@
 import { useEffect, useState } from 'react';
 import AlertAnggaran from './AlertAnggaran.jsx';
 
-// Memakai proxy Vite agar tidak bergantung pada alamat backend dari browser.
 const API_URL = '';
 const rupiah = (nilai) => `Rp ${Number(nilai).toLocaleString('id-ID')}`;
 
-// Baca JSON dan lempar error bila status bukan 2xx.
 async function bacaJson(respons) {
   const isi = await respons.json().catch(() => ({}));
   if (!respons.ok) throw new Error(isi.pesan || 'Permintaan gagal');
   return isi;
 }
 
-// Batas total dipakai bersama di Beranda dan Dashboard; edit bersifat opsional.
 export default function BatasTotal({ onBatas }) {
   const [data, setData] = useState(null);
   const [sedangEdit, setSedangEdit] = useState(false);
@@ -29,7 +26,6 @@ export default function BatasTotal({ onBatas }) {
     return hasil;
   }
 
-  // Ambil batas sekali saat komponen dipasang.
   useEffect(() => {
     muat()
       .catch((error) => setPesan(error.message))
@@ -55,7 +51,11 @@ export default function BatasTotal({ onBatas }) {
   }
 
   if (memuat) {
-    return <section className="batas-total"><p>Memuat batas total...</p></section>;
+    return (
+      <section className="batas-total">
+        <p>Memuat batas total...</p>
+      </section>
+    );
   }
 
   if (!data) {
@@ -73,36 +73,54 @@ export default function BatasTotal({ onBatas }) {
 
   return (
     <section className="batas-total">
-      <h3>Batas Total Pengeluaran Bulan {data.bulan}</h3>
+      <p className="sub">Langkah 1 dari 2</p>
+      <h3>Tentukan Batas Total</h3>
+      <p className="sub">Batas pengeluaran bulan {data.bulan}</p>
 
       {!belumAda && !sedangEdit && (
-        <div className="batas-ringkas">
-          <div>
-            <span>Batas</span>
-            <strong>{rupiah(data.batas)}</strong>
+        <>
+          <div className="batas-ringkas">
+            <div>
+              <span>Batas</span>
+              <strong>{rupiah(data.batas)}</strong>
+            </div>
+            <div>
+              <span>{data.terlampaui ? 'Kelebihan' : 'Sisa batas'}</span>
+              <strong className={data.terlampaui ? 'teks-bahaya' : 'teks-aman'}>
+                {rupiah(Math.abs(data.sisa))}
+              </strong>
+            </div>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => {
+                setNilai(String(data.batas));
+                setSedangEdit(true);
+              }}
+            >
+              Edit Batas
+            </button>
           </div>
-          <div>
-            <span>{data.terlampaui ? 'Kelebihan' : 'Sisa batas'}</span>
-            <strong className={data.terlampaui ? 'teks-bahaya' : 'teks-aman'}>
-              {rupiah(Math.abs(data.sisa))}
-            </strong>
+          <div style={{ marginTop: 12 }}>
+            <div className="progress">
+              <div
+                className="progress-bar"
+                style={{
+                  width: `${Math.min(100, (data.pengeluaran / data.batas) * 100)}%`,
+                  background: data.terlampaui ? 'var(--red)' : 'var(--ink)',
+                }}
+              />
+            </div>
+            <p style={{ margin: '6px 0 0', fontSize: 11, color: 'var(--gray2)' }}>
+              Terpakai {Math.round((data.pengeluaran / data.batas) * 100)}%
+            </p>
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              setNilai(String(data.batas));
-              setSedangEdit(true);
-            }}
-          >
-            Edit Batas
-          </button>
-        </div>
+          {!belumAda && <AlertAnggaran daftar={daftarAlert} />}
+        </>
       )}
 
-      {!belumAda && <AlertAnggaran daftar={daftarAlert} />}
-
       {(belumAda || sedangEdit) && (
-        <form className="form" onSubmit={simpan}>
+        <form className="form" onSubmit={simpan} style={{ marginTop: 12 }}>
           <label>
             {belumAda ? 'Tentukan batas total (Rp)' : 'Batas total baru (Rp)'}
             <input
@@ -113,6 +131,7 @@ export default function BatasTotal({ onBatas }) {
               onChange={(event) => setNilai(event.target.value)}
               placeholder="Mis. 1000000"
               required
+              style={{ fontSize: 18, fontWeight: 700, textAlign: 'center' }}
             />
           </label>
           <div className="tombol-form">
@@ -120,6 +139,7 @@ export default function BatasTotal({ onBatas }) {
             {sedangEdit && (
               <button
                 type="button"
+                className="secondary"
                 onClick={() => {
                   setSedangEdit(false);
                   setPesan('');
@@ -133,7 +153,9 @@ export default function BatasTotal({ onBatas }) {
       )}
 
       {belumAda && (
-        <p>Pengeluaran bulan ini: {rupiah(data.pengeluaran)}. Tentukan batas agar bisa memantau sisa anggaran.</p>
+        <p style={{ marginTop: 12, fontSize: 12 }}>
+          Pengeluaran bulan ini: {rupiah(data.pengeluaran)}. Tentukan batas agar bisa memantau sisa anggaran.
+        </p>
       )}
       {pesan && <p className="pesan">{pesan}</p>}
     </section>

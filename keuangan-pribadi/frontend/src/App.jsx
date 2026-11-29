@@ -36,15 +36,14 @@ export default function App() {
 
   return (
     <div className="app">
-      <Header judul="CashTrack"/>
+      {pengguna && <Header judul="CashTrack" pengguna={pengguna} onLogout={keluar} />}
       <main>
         {pengguna ? (
           <>
             <nav className="nav">
+              <button type="button" onClick={() => setHalaman('beranda')}>Beranda</button>
               <button type="button" onClick={() => setHalaman('dashboard')}>Dashboard</button>
               <button type="button" onClick={() => setHalaman('transaksi')}>Transaksi</button>
-              <button type="button" onClick={() => setHalaman('beranda')}>Beranda</button>
-              <button type="button" onClick={keluar}>Logout</button>
             </nav>
             {halaman === 'transaksi' ? (
               <Transaksi />
