@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import pool from '../db.js';
-import { idKategoriTotal } from '../utils/batasTotal.js';
+import { idKategoriTotal, NAMA_KATEGORI_TOTAL } from '../utils/batasTotal.js';
 
 const router = Router();
 
@@ -11,31 +11,90 @@ const PILIH_DETAIL = `SELECT t.id, t.kategori_id, k.nama AS kategori_nama,
   LEFT JOIN kategori k ON k.id = t.kategori_id
   WHERE t.id = $1 AND t.user_id = $2`;
 
-// Validasi bersama untuk POST dan PUT.
-async function validasiTransaksi(req, res) {
-  const { kategori_id, tipe, nominal, tanggal } = req.body || {};
+const GRUP_KATEGORI = {
+  Makan: 'Harian',
+  Jajan: 'Harian',
+  'Belanja Harian': 'Harian',
+  Hiburan: 'Urgent',
+  'Kebutuhan Urgent': 'Urgent',
+  Transportasi: 'Harian',
+};
 
-  if (!kategori_id || !tipe || !nominal || !tanggal) {
-    res.status(400).json({ pesan: 'kategori_id, tipe, nominal, dan tanggal wajib diisi' });
-    return false;
+// Cari atau buat kategori berdasarkan nama; menolak kategori khusus batas total.
+async function resolveKategori(namaInput, tipe) {
+  const nama = String(namaInput || '').trim();
+  if (!nama) return { error: 'Kategori wajib dipilih' };
+  if (nama.length > 50) return { error: 'Nama kategori maksimal 50 karakter' };
+  if (nama === NAMA_KATEGORI_TOTAL) {
+    return { error: 'Kategori khusus batas total tidak boleh dipakai transaksi' };
   }
-  if (Number(kategori_id) === (await idKategoriTotal())) {
-    res.status(400).json({ pesan: 'Kategori khusus batas total tidak boleh dipakai transaksi' });
-    return false;
+
+  const ada = await pool.query(
+    'SELECT id, nama FROM kategori WHERE LOWER(nama) = LOWER($1) LIMIT 1',
+    [nama]
+  );
+  if (ada.rowCount > 0) return { id: ada.rows[0].id, nama: ada.rows[0].nama };
+
+  const grup = GRUP_KATEGORI[nama] || null;
+  const dibuat = await pool.query(
+    'INSERT INTO kategori (nama, tipe, grup) VALUES ($1, $2, $3) RETURNING id, nama',
+    [nama, tipe, grup]
+  );
+  return { id: dibuat.rows[0].id, nama: dibuat.rows[0].nama };
+}
+
+// Validasi bersama untuk POST dan PUT; mengembalikan data siap simpan atau null.
+async function validasiTransaksi(req, res) {
+  const { kategori_id, kategori_nama, tipe, nominal, tanggal, catatan } = req.body || {};
+
+  if (!tipe || !nominal || !tanggal) {
+    res.status(400).json({ pesan: 'tipe, nominal, dan tanggal wajib diisi' });
+    return null;
   }
   if (!['masuk', 'keluar'].includes(tipe)) {
     res.status(400).json({ pesan: "tipe harus 'masuk' atau 'keluar'" });
-    return false;
+    return null;
   }
-  if (Number(nominal) <= 0) {
+  if (!Number.isFinite(Number(nominal)) || Number(nominal) <= 0) {
     res.status(400).json({ pesan: 'nominal harus lebih dari 0' });
-    return false;
+    return null;
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal)) {
     res.status(400).json({ pesan: 'tanggal harus berformat YYYY-MM-DD' });
-    return false;
+    return null;
   }
-  return true;
+
+  let kategori;
+  if (kategori_nama !== undefined && kategori_nama !== null && String(kategori_nama).trim() !== '') {
+    kategori = await resolveKategori(kategori_nama, tipe);
+  } else if (kategori_id) {
+    if (Number(kategori_id) === (await idKategoriTotal())) {
+      res.status(400).json({ pesan: 'Kategori khusus batas total tidak boleh dipakai transaksi' });
+      return null;
+    }
+    const ada = await pool.query('SELECT id, nama FROM kategori WHERE id = $1', [kategori_id]);
+    if (ada.rowCount === 0) {
+      res.status(400).json({ pesan: 'Kategori tidak ditemukan' });
+      return null;
+    }
+    kategori = { id: ada.rows[0].id, nama: ada.rows[0].nama };
+  } else {
+    res.status(400).json({ pesan: 'Kategori wajib dipilih' });
+    return null;
+  }
+
+  if (kategori.error) {
+    res.status(400).json({ pesan: kategori.error });
+    return null;
+  }
+
+  return {
+    kategori_id: kategori.id,
+    tipe,
+    nominal: Number(nominal),
+    tanggal,
+    catatan: catatan || null,
+  };
 }
 
 // GET /api/transaksi — semua transaksi milik pengguna yang login.
@@ -73,17 +132,18 @@ router.get('/:id', async (req, res) => {
 
 // POST /api/transaksi — user_id diambil dari session, bukan dari body.
 router.post('/', async (req, res) => {
-  if (!(await validasiTransaksi(req, res))) return;
-  const { kategori_id, tipe, nominal, tanggal, catatan } = req.body;
+  const data = await validasiTransaksi(req, res);
+  if (!data) return;
 
   try {
     const hasil = await pool.query(
       `INSERT INTO transaksi (user_id, kategori_id, tipe, nominal, tanggal, catatan)
        VALUES ($1, $2, $3, $4, $5, $6)
-       RETURNING id, kategori_id, tipe, nominal, tanggal::text AS tanggal, catatan`,
-      [req.user_id, kategori_id, tipe, Number(nominal), tanggal, catatan || null]
+       RETURNING id`,
+      [req.user_id, data.kategori_id, data.tipe, data.nominal, data.tanggal, data.catatan]
     );
-    res.status(201).json(hasil.rows[0]);
+    const detail = await pool.query(PILIH_DETAIL, [hasil.rows[0].id, req.user_id]);
+    res.status(201).json(detail.rows[0]);
   } catch (error) {
     console.error('Gagal membuat transaksi:', error.message);
     res.status(500).json({ pesan: 'Gagal membuat transaksi' });
@@ -92,21 +152,22 @@ router.post('/', async (req, res) => {
 
 // PUT /api/transaksi/:id — hanya transaksi milik sendiri yang boleh diubah.
 router.put('/:id', async (req, res) => {
-  if (!(await validasiTransaksi(req, res))) return;
-  const { kategori_id, tipe, nominal, tanggal, catatan } = req.body;
+  const data = await validasiTransaksi(req, res);
+  if (!data) return;
 
   try {
     const hasil = await pool.query(
       `UPDATE transaksi
        SET kategori_id = $1, tipe = $2, nominal = $3, tanggal = $4, catatan = $5
        WHERE id = $6 AND user_id = $7
-       RETURNING id, kategori_id, tipe, nominal, tanggal::text AS tanggal, catatan`,
-      [kategori_id, tipe, Number(nominal), tanggal, catatan || null, req.params.id, req.user_id]
+       RETURNING id`,
+      [data.kategori_id, data.tipe, data.nominal, data.tanggal, data.catatan, req.params.id, req.user_id]
     );
     if (hasil.rowCount === 0) {
       return res.status(404).json({ pesan: 'Transaksi tidak ditemukan' });
     }
-    res.json(hasil.rows[0]);
+    const detail = await pool.query(PILIH_DETAIL, [req.params.id, req.user_id]);
+    res.json(detail.rows[0]);
   } catch (error) {
     console.error('Gagal mengubah transaksi:', error.message);
     res.status(500).json({ pesan: 'Gagal mengubah transaksi' });

@@ -164,11 +164,11 @@ Mengembalikan seluruh transaksi milik pengguna, diurutkan dari tanggal terbaru.
 
 ### `POST /api/transaksi`
 
-Body:
+Body (disarankan, mendukung kategori kustom):
 
 ```json
 {
-  "kategori_id": 3,
+  "kategori_nama": "Makan",
   "tipe": "keluar",
   "nominal": 75000,
   "tanggal": "2026-11-21",
@@ -176,7 +176,11 @@ Body:
 }
 ```
 
-Validasi: field wajib tidak kosong, `tipe` harus `masuk`/`keluar`, `nominal > 0`, tanggal `YYYY-MM-DD`. `nominal` diubah ke angka sebelum disimpan.
+- `kategori_nama` adalah teks kategori setelah trim. Boleh salah satu opsi utama atau nama kustom baru; jika belum ada, backend membuat kategori baru dengan aman.
+- Kompatibilitas lama: `kategori_id` numerik masih diterima bila `kategori_nama` tidak dikirim.
+- Kategori khusus `__BATAS_TOTAL__` ditolak.
+
+Validasi: kategori wajib, `tipe` harus `masuk`/`keluar`, `nominal > 0`, tanggal `YYYY-MM-DD`.
 
 **201 Created**
 
@@ -184,6 +188,7 @@ Validasi: field wajib tidak kosong, `tipe` harus `masuk`/`keluar`, `nominal > 0`
 {
   "id": 2,
   "kategori_id": 3,
+  "kategori_nama": "Makan",
   "tipe": "keluar",
   "nominal": "75000.00",
   "tanggal": "2026-11-21",
@@ -195,7 +200,7 @@ Validasi: field wajib tidak kosong, `tipe` harus `masuk`/`keluar`, `nominal > 0`
 
 ### `PUT /api/transaksi/:id`
 
-Body sama seperti `POST`. Hanya transaksi milik pengguna sendiri yang diubah.
+Body sama seperti `POST` (`kategori_nama` disarankan; `kategori_id` masih diterima untuk kompatibilitas). Hanya transaksi milik pengguna sendiri yang diubah.
 
 **200 OK** — objek transaksi yang sudah diperbarui.
 **404 Not Found** — transaksi tidak ditemukan atau bukan milik pengguna.

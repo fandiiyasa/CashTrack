@@ -5,7 +5,7 @@ Aplikasi web untuk mencatat pemasukan dan pengeluaran, memantau anggaran bulanan
 ## Fitur
 
 - Registrasi, login, dan logout dengan session cookie (`express-session` + `bcrypt`).
-- CRUD transaksi: Tambah, Lihat, Ubah, Hapus.
+- CRUD transaksi: Tambah, Lihat, Ubah, Hapus. Form kategori menyediakan 6 opsi utama + "Lainnya (Tulis Sendiri...)" untuk kategori kustom (disimpan aman dan tampil di riwayat).
 - Dashboard bulan berjalan: total pemasukan, total pengeluaran, saldo, dan pengeluaran per kategori (grup Harian/Urgent).
 - **Batas Total** pengeluaran per bulan (default Rp 1.000.000, bisa diedit): satu baris per user per bulan, disimpan dengan update baris yang sama. Alert muncul jika terlampaui dan hilang otomatis saat batas dinaikkan kembali.
 - Unduh laporan PDF (`pdfkit`) dan Excel (`xlsx`/SheetJS) untuk bulan tertentu.

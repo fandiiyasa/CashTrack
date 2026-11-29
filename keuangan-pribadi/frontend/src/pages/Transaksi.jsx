@@ -1,7 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const API_URL = '';
-const FORM_KOSONG = { kategori_id: '', tipe: 'keluar', nominal: '', tanggal: '', catatan: '' };
+const KATEGORI_UTAMA = ['Makan', 'Jajan', 'Belanja Harian', 'Hiburan', 'Kebutuhan Urgent', 'Transportasi'];
+const LAINNYA = 'Lainnya (Tulis Sendiri...)';
+const FORM_KOSONG = {
+  kategori_pilihan: '',
+  kategori_kustom: '',
+  tipe: 'keluar',
+  nominal: '',
+  tanggal: '',
+  catatan: '',
+};
 
 // Pembantu fetch: cookie session ikut dikirim dan error API dilempar sebagai Error.
 async function ambilApi(path, opsi = {}) {
@@ -19,22 +28,17 @@ async function ambilApi(path, opsi = {}) {
 // Halaman CRUD transaksi: useEffect mengambil data, map merender daftar.
 export default function Transaksi() {
   const [daftar, setDaftar] = useState([]);
-  const [kategori, setKategori] = useState([]);
   const [form, setForm] = useState(FORM_KOSONG);
   const [idEdit, setIdEdit] = useState(null);
   const [pesan, setPesan] = useState('');
   const [memuat, setMemuat] = useState(true);
+  const inputKustomRef = useRef(null);
 
-  // Ambil daftar transaksi dan kategori sekali saat halaman dibuka.
+  // Ambil daftar transaksi sekali saat halaman dibuka.
   useEffect(() => {
     async function muatAwal() {
       try {
-        const [transaksi, daftarKategori] = await Promise.all([
-          ambilApi('/api/transaksi'),
-          ambilApi('/api/kategori'),
-        ]);
-        setDaftar(transaksi);
-        setKategori(daftarKategori);
+        setDaftar(await ambilApi('/api/transaksi'));
       } catch (error) {
         setPesan(error.message);
       } finally {
@@ -43,6 +47,13 @@ export default function Transaksi() {
     }
     muatAwal();
   }, []);
+
+  // Fokuskan input kustom saat opsi "Lainnya" dipilih.
+  useEffect(() => {
+    if (form.kategori_pilihan === LAINNYA) {
+      inputKustomRef.current?.focus();
+    }
+  }, [form.kategori_pilihan]);
 
   async function muatUlang() {
     setDaftar(await ambilApi('/api/transaksi'));
@@ -53,23 +64,46 @@ export default function Transaksi() {
     setForm((lama) => ({ ...lama, [name]: value }));
   }
 
+  // Saat kategori dipilih, reset input kustom bila bukan "Lainnya".
   function pilihKategori(event) {
-    const id = event.target.value;
-    const dipilih = kategori.find((item) => String(item.id) === id);
-    setForm((lama) => ({ ...lama, kategori_id: id, tipe: dipilih ? dipilih.tipe : lama.tipe }));
+    const pilihan = event.target.value;
+    setForm((lama) => ({
+      ...lama,
+      kategori_pilihan: pilihan,
+      kategori_kustom: pilihan === LAINNYA ? lama.kategori_kustom : '',
+    }));
   }
 
   async function simpan(event) {
     event.preventDefault();
     setPesan('');
-    const opsi = {
-      method: idEdit ? 'PUT' : 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(form),
+
+    const pilihan = form.kategori_pilihan;
+    if (!pilihan) {
+      setPesan('Kategori wajib dipilih');
+      return;
+    }
+    const kategoriNama =
+      pilihan === LAINNYA ? form.kategori_kustom.trim() : pilihan;
+    if (pilihan === LAINNYA && !kategoriNama) {
+      setPesan('Nama kategori kustom wajib diisi');
+      return;
+    }
+
+    const payload = {
+      kategori_nama: kategoriNama,
+      tipe: form.tipe,
+      nominal: form.nominal,
+      tanggal: form.tanggal,
+      catatan: form.catatan,
     };
 
     try {
-      await ambilApi(idEdit ? `/api/transaksi/${idEdit}` : '/api/transaksi', opsi);
+      await ambilApi(idEdit ? `/api/transaksi/${idEdit}` : '/api/transaksi', {
+        method: idEdit ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
       setForm(FORM_KOSONG);
       setIdEdit(null);
       await muatUlang();
@@ -79,9 +113,12 @@ export default function Transaksi() {
   }
 
   function mulaiEdit(item) {
+    const nama = item.kategori_nama || '';
+    const pilihanUtama = KATEGORI_UTAMA.includes(nama);
     setIdEdit(item.id);
     setForm({
-      kategori_id: String(item.kategori_id),
+      kategori_pilihan: pilihanUtama ? nama : LAINNYA,
+      kategori_kustom: pilihanUtama ? '' : nama,
       tipe: item.tipe,
       nominal: String(item.nominal),
       tanggal: item.tanggal,
@@ -98,8 +135,6 @@ export default function Transaksi() {
     }
   }
 
-  // Semua kategori pengeluaran tersedia; grup hanya untuk tampilan Dashboard.
-  const pilihanKategori = kategori;
 
   return (
     <section className="halaman">
@@ -108,15 +143,30 @@ export default function Transaksi() {
       <form className="form" onSubmit={simpan}>
         <label>
           Kategori
-          <select name="kategori_id" value={form.kategori_id} onChange={pilihKategori} required>
-            <option value="">Pilih kategori</option>
-            {pilihanKategori.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.nama} ({item.tipe})
-              </option>
+          <select name="kategori_pilihan" value={form.kategori_pilihan} onChange={pilihKategori} required>
+            <option value="" disabled>Pilih kategori</option>
+            {KATEGORI_UTAMA.map((nama) => (
+              <option key={nama} value={nama}>{nama}</option>
             ))}
+            <option value={LAINNYA}>{LAINNYA}</option>
           </select>
         </label>
+
+        {form.kategori_pilihan === LAINNYA && (
+          <label>
+            Kategori kustom
+            <input
+              ref={inputKustomRef}
+              name="kategori_kustom"
+              type="text"
+              value={form.kategori_kustom}
+              onChange={ubahForm}
+              placeholder="Masukkan nama kategori..."
+              maxLength={50}
+              required
+            />
+          </label>
+        )}
         <label>
           Tipe
           <select name="tipe" value={form.tipe} onChange={ubahForm} required>
