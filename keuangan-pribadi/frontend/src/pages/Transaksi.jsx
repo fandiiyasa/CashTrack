@@ -29,7 +29,10 @@ const namaBulan = (ym) => {
 };
 
 export default function Transaksi() {
-  const bulanIni = new Date().toISOString().slice(0, 7);
+  const bulanIni = (() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  })();
   const [daftar, setDaftar] = useState([]);
   const [daftarKategori, setDaftarKategori] = useState([]);
   const [form, setForm] = useState(FORM_KOSONG);

@@ -54,7 +54,10 @@ function Rupiah({ nilai }) {
 }
 
 export default function Dashboard() {
-  const bulanIni = new Date().toISOString().slice(0, 7);
+  const bulanIni = (() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  })();
   const [bulanTerpilih, setBulanTerpilih] = useState(bulanIni);
   const [data, setData] = useState(null);
   const [pesan, setPesan] = useState('');
@@ -129,7 +132,7 @@ export default function Dashboard() {
         <button type="button" onClick={() => geserBulan(1)} aria-label="Bulan berikutnya">›</button>
       </div>
 
-      <BatasTotal onSimpan={tanganiPerubahanBatas} />
+      <BatasTotal bulan={bulanTerpilih} onSimpan={tanganiPerubahanBatas} />
 
       <div className="ringkasan">
         <div className="card card-lavender">

@@ -10,7 +10,12 @@ async function bacaJson(respons) {
   return isi;
 }
 
-export default function BatasTotal({ onBatas, onSimpan }) {
+export default function BatasTotal({ bulan, onBatas, onSimpan }) {
+  const bulanAktif = bulan || (() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  })();
+
   const [data, setData] = useState(null);
   const [sedangEdit, setSedangEdit] = useState(false);
   const [nilai, setNilai] = useState('');
@@ -18,7 +23,7 @@ export default function BatasTotal({ onBatas, onSimpan }) {
   const [memuat, setMemuat] = useState(true);
 
   async function muat() {
-    const hasil = await fetch(`${API_URL}/api/anggaran/total`, {
+    const hasil = await fetch(`${API_URL}/api/anggaran/total?bulan=${bulanAktif}`, {
       credentials: 'include',
     }).then(bacaJson);
     setData(hasil);
@@ -27,11 +32,12 @@ export default function BatasTotal({ onBatas, onSimpan }) {
   }
 
   useEffect(() => {
+    setMemuat(true);
     muat()
       .catch((error) => setPesan(error.message))
       .finally(() => setMemuat(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [bulanAktif]);
 
   async function simpan(event) {
     event.preventDefault();
@@ -41,7 +47,7 @@ export default function BatasTotal({ onBatas, onSimpan }) {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ batas: nilai }),
+        body: JSON.stringify({ batas: nilai, bulan: bulanAktif }),
       }).then(bacaJson);
       setSedangEdit(false);
       await muat();
