@@ -30,6 +30,7 @@ const namaBulan = (ym) => {
 
 export default function Transaksi() {
   const [daftar, setDaftar] = useState([]);
+  const [daftarKategori, setDaftarKategori] = useState([]);
   const [form, setForm] = useState(FORM_KOSONG);
   const [idEdit, setIdEdit] = useState(null);
   const [pesan, setPesan] = useState('');
@@ -38,10 +39,21 @@ export default function Transaksi() {
   const [cari, setCari] = useState('');
   const inputKustomRef = useRef(null);
 
+  // Kategori buatan Beranda ikut tampil sebagai opsi, bukan hanya bawaan.
+  const pilihanKategori = Array.from(new Set([
+    ...KATEGORI_UTAMA,
+    ...daftarKategori.map((item) => item.nama).filter(Boolean),
+  ]));
+
   useEffect(() => {
     async function muatAwal() {
       try {
-        setDaftar(await ambilApi('/api/transaksi'));
+        const [transaksi, kategori] = await Promise.all([
+          ambilApi('/api/transaksi'),
+          ambilApi('/api/kategori').catch(() => []),
+        ]);
+        setDaftar(transaksi);
+        setDaftarKategori(Array.isArray(kategori) ? kategori : []);
       } catch (error) {
         setPesan(error.message);
       } finally {
@@ -83,7 +95,7 @@ export default function Transaksi() {
 
   function mulaiEdit(item) {
     const nama = item.kategori_nama || '';
-    const pilihanUtama = KATEGORI_UTAMA.includes(nama);
+    const pilihanUtama = pilihanKategori.includes(nama);
     setIdEdit(item.id);
     setForm({
       kategori_pilihan: pilihanUtama ? nama : LAINNYA,
@@ -170,17 +182,15 @@ export default function Transaksi() {
     .filter((item) => item.tipe === 'masuk')
     .reduce((sum, item) => sum + Number(item.nominal), 0);
 
-  const rupiah = (n) => `Rp ${Number(n).toLocaleString('id-ID')}`;
-
   if (tampilForm) {
     return (
       <section className="halaman">
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <button type="button" className="ghost" onClick={() => { setTampilForm(false); setIdEdit(null); setForm(FORM_KOSONG); }} style={{ padding: 0 }}>
+        <div className="judul-form">
+          <button type="button" className="ghost" onClick={() => { setTampilForm(false); setIdEdit(null); setForm(FORM_KOSONG); }} aria-label="Kembali">
             ←
           </button>
-          <h2 style={{ margin: 0 }}>{idEdit ? 'Edit Transaksi' : 'Tambah Transaksi'}</h2>
-          <button type="button" className="ghost" onClick={() => { setTampilForm(false); setIdEdit(null); setForm(FORM_KOSONG); }} style={{ padding: 0, color: 'var(--gray2)' }}>
+          <h2>{idEdit ? 'Edit Transaksi' : 'Tambah Transaksi'}</h2>
+          <button type="button" className="ghost teks-simpan" onClick={() => { setTampilForm(false); setIdEdit(null); setForm(FORM_KOSONG); }}>
             Simpan
           </button>
         </div>
@@ -210,7 +220,7 @@ export default function Transaksi() {
             Kategori
             <select name="kategori_pilihan" value={form.kategori_pilihan} onChange={pilihKategori} required>
               <option value="" disabled>Pilih kategori</option>
-              {KATEGORI_UTAMA.map((nama) => (
+              {pilihanKategori.map((nama) => (
                 <option key={nama} value={nama}>{nama}</option>
               ))}
               <option value={LAINNYA}>{LAINNYA}</option>
@@ -229,7 +239,6 @@ export default function Transaksi() {
                 placeholder="Masukkan nama kategori..."
                 maxLength={50}
                 required
-                style={{ fontSize: 14 }}
               />
             </label>
           )}
@@ -243,8 +252,8 @@ export default function Transaksi() {
               step="0.01"
               value={form.nominal}
               onChange={ubahForm}
+              className="input-nominal"
               required
-              style={{ fontSize: 20, fontWeight: 700, textAlign: 'center' }}
             />
           </label>
 
@@ -275,9 +284,8 @@ export default function Transaksi() {
 
   return (
     <section className="halaman">
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <h2 style={{ margin: 0 }}>Transaksi</h2>
-        <button type="button" className="ghost" style={{ padding: 0 }}>≡</button>
+      <div className="judul-halaman">
+        <h2>Transaksi</h2>
       </div>
 
       <div className="search-bar">
@@ -301,8 +309,8 @@ export default function Transaksi() {
       ) : (
         <>
           {tanggalUrut.map((tgl) => (
-            <div key={tgl} style={{ display: 'grid', gap: 8 }}>
-              <p style={{ margin: '8px 0 0', fontSize: 11, color: 'var(--gray)', fontWeight: 600 }}>{tgl}</p>
+            <div key={tgl} className="grup-transaksi">
+              <p className="tanggal-grup">{tgl}</p>
               {grup[tgl].map((item) => (
                 <div className="list-item" key={item.id}>
                   <div className="icon" style={{ background: item.tipe === 'masuk' ? 'var(--lavender)' : 'var(--pink)' }}>
@@ -312,17 +320,15 @@ export default function Transaksi() {
                     <p className="title">{item.kategori_nama}</p>
                     <p className="sub">{item.catatan || item.tipe}</p>
                   </div>
-                  <div style={{ textAlign: 'right', minWidth: 90, whiteSpace: 'nowrap', display: 'inline-block' }}>
-                    <p style={{ margin: 0, fontSize: 10, color: 'var(--gray)', fontWeight: 600, whiteSpace: 'nowrap' }}>
-                      {item.tipe === 'masuk' ? 'Pemasukan' : 'Pengeluaran'}
-                    </p>
-                    <p style={{ margin: '2px 0 0', fontSize: 12, fontWeight: 700, color: item.tipe === 'masuk' ? 'var(--green)' : 'var(--red)', whiteSpace: 'nowrap', display: 'inline-block' }}>
+                  <div className="rincian-nominal">
+                    <p className="jenis">{item.tipe === 'masuk' ? 'Pemasukan' : 'Pengeluaran'}</p>
+                    <p className={item.tipe === 'masuk' ? 'nominal masuk' : 'nominal keluar'}>
                       {item.tipe === 'masuk' ? '+' : '-'}{'\u00A0'}Rp{'\u00A0'}{Number(item.nominal).toLocaleString('id-ID')}
                     </p>
                   </div>
-                  <div style={{ display: 'flex', gap: 4 }}>
-                    <button type="button" className="ghost" style={{ padding: '4px 8px', fontSize: 11 }} onClick={() => mulaiEdit(item)}>Edit</button>
-                    <button type="button" className="ghost" style={{ padding: '4px 8px', fontSize: 11, color: 'var(--red)' }} onClick={() => hapus(item.id)}>Hapus</button>
+                  <div className="aksi-transaksi">
+                    <button type="button" className="ghost" onClick={() => mulaiEdit(item)}>Edit</button>
+                    <button type="button" className="ghost bahaya" onClick={() => hapus(item.id)}>Hapus</button>
                   </div>
                 </div>
               ))}
@@ -330,11 +336,11 @@ export default function Transaksi() {
           ))}
 
           <div className="card card-soft" style={{ marginTop: 8 }}>
-            <p style={{ margin: 0, fontSize: 11, color: 'var(--gray2)', fontWeight: 600 }}>Total Pengeluaran Bulan Ini</p>
-            <p style={{ margin: '4px 0 0', fontSize: 20, fontWeight: 700, whiteSpace: 'nowrap' }}>{rupiah(totalKeluar)}</p>
-            <p style={{ margin: '8px 0 0', fontSize: 11, color: 'var(--gray2)', fontWeight: 600 }}>Total Pemasukan Bulan Ini</p>
-            <p style={{ margin: '4px 0 0', fontSize: 20, fontWeight: 700, whiteSpace: 'nowrap', color: 'var(--green)' }}>{rupiah(totalMasuk)}</p>
-            <p style={{ margin: '4px 0 0', fontSize: 11, color: 'var(--gray)' }}>dari batas total</p>
+            <p className="label-ringkasan">Total Pengeluaran Bulan Ini</p>
+            <p className="angka-ringkasan"><span className="rp">Rp</span> {Number(totalKeluar).toLocaleString('id-ID')}</p>
+            <p className="label-ringkasan">Total Pemasukan Bulan Ini</p>
+            <p className="angka-ringkasan hijau"><span className="rp">Rp</span> {Number(totalMasuk).toLocaleString('id-ID')}</p>
+            <p className="catatan-ringkasan">dari batas total</p>
           </div>
 
           <button type="button" className="fab" onClick={mulaiTambah}>

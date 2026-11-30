@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import session from 'express-session';
 import { config } from './config.js';
+import { pastikanSkema } from './db.js';
 import { auth } from './middleware/auth.js';
 import authRouter from './routes/auth.js';
 import healthRouter from './routes/health.js';
@@ -15,6 +16,8 @@ if (!config.sessionSecret) {
   console.error('SESSION_SECRET wajib diisi di file .env');
   process.exit(1);
 }
+
+await pastikanSkema();
 
 const app = express();
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import BatasTotal from '../components/BatasTotal.jsx';
 
 const API_URL = '';
@@ -20,6 +20,13 @@ export default function Beranda({ pengguna, onKeDashboard }) {
   const [sukses, setSukses] = useState('');
   const [memuat, setMemuat] = useState(true);
   const [menyimpan, setMenyimpan] = useState(false);
+  const inputBaruRef = useRef(null);
+
+  useEffect(() => {
+    if (kategoriId === '__baru__') {
+      inputBaruRef.current?.focus();
+    }
+  }, [kategoriId]);
 
   async function muatKategori() {
     const data = await fetch(`${API_URL}/api/kategori`, {
@@ -127,6 +134,7 @@ export default function Beranda({ pengguna, onKeDashboard }) {
             <label>
               Nama kategori baru
               <input
+                ref={inputBaruRef}
                 type="text"
                 value={kategoriBaru}
                 onChange={(event) => setKategoriBaru(event.target.value)}

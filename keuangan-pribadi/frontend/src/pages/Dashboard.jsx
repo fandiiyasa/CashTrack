@@ -1,9 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import BatasTotal from '../components/BatasTotal.jsx';
 import UnduhLaporan from '../components/UnduhLaporan.jsx';
 
 const API_URL = '';
-const rupiah = (nilai) => `Rp ${Number(nilai).toLocaleString('id-ID')}`;
 const GRUP = ['Harian', 'Urgent', 'Lainnya'];
 
 async function bacaJson(respons) {
@@ -12,18 +11,41 @@ async function bacaJson(respons) {
   return isi;
 }
 
+// Rp dan angka dipisah agar rata dan tidak bergeser saat nominal berubah.
+function Rupiah({ nilai }) {
+  return (
+    <span className="nilai-rupiah">
+      <span className="rp">Rp</span>
+      <span className="angka">{Number(nilai || 0).toLocaleString('id-ID')}</span>
+    </span>
+  );
+}
+
 export default function Dashboard() {
   const [data, setData] = useState(null);
   const [pesan, setPesan] = useState('');
   const [memuat, setMemuat] = useState(true);
 
-  useEffect(() => {
-    fetch(`${API_URL}/api/dashboard`, { credentials: 'include' })
+  const muatDashboard = useCallback(() => {
+    return fetch(`${API_URL}/api/dashboard`, { credentials: 'include' })
       .then(bacaJson)
-      .then(setData)
+      .then((hasil) => {
+        setData(hasil);
+        return hasil;
+      });
+  }, []);
+
+  useEffect(() => {
+    muatDashboard()
       .catch((error) => setPesan(error.message))
       .finally(() => setMemuat(false));
-  }, []);
+  }, [muatDashboard]);
+
+  // Batas total berubah -> hitung ulang grafik dan ringkasan.
+  function tanganiPerubahanBatas() {
+    setPesan('');
+    muatDashboard().catch((error) => setPesan(error.message));
+  }
 
   if (memuat) {
     return <section className="halaman"><p>Memuat dashboard...</p></section>;
@@ -47,40 +69,36 @@ export default function Dashboard() {
         <p>Bulan {data.bulan}</p>
       </div>
 
-      <BatasTotal />
+      <BatasTotal onSimpan={tanganiPerubahanBatas} />
 
       <div className="ringkasan">
         <div className="card card-lavender">
           <span style={{ fontSize: 11, color: 'var(--lavText)', fontWeight: 600 }}>Pemasukan</span>
-          <strong style={{ fontSize: 16 }}>{rupiah(data.total_masuk || 0)}</strong>
+          <strong style={{ fontSize: 16 }}><Rupiah nilai={data.total_masuk || 0} /></strong>
         </div>
         <div className="card card-pink">
           <span style={{ fontSize: 11, color: 'var(--pinkText)', fontWeight: 600 }}>Pengeluaran</span>
-          <strong style={{ fontSize: 16 }}>{rupiah(data.total_keluar || 0)}</strong>
+          <strong style={{ fontSize: 16 }}><Rupiah nilai={data.total_keluar || 0} /></strong>
         </div>
         <div className="card card-soft">
           <span style={{ fontSize: 11, color: 'var(--gray2)', fontWeight: 600 }}>Saldo</span>
-          <strong style={{ fontSize: 16 }}>{rupiah(data.saldo || 0)}</strong>
+          <strong style={{ fontSize: 16 }}><Rupiah nilai={data.saldo || 0} /></strong>
         </div>
       </div>
 
       <div className="card">
         <h3>Pengeluaran per Grup</h3>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 12 }}>
-          <div style={{
-            width: 96, height: 96, borderRadius: '50%',
+        <div className="grafik-grup">
+          <div className="donut" style={{
             background: `conic-gradient(var(--ink) 0% ${terpakai}%, var(--input) ${terpakai}% 100%)`,
-            display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
           }}>
-            <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'var(--white)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700 }}>
-              {terpakai}%
-            </div>
+            <div className="donut-tengah">{terpakai}%</div>
           </div>
-          <div style={{ flex: 1, display: 'grid', gap: 8 }}>
+          <div className="grafik-legenda">
             {GRUP.map((grup) => (
-              <div key={grup} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
-                <span style={{ color: 'var(--gray)' }}>{grup}</span>
-                <strong>{rupiah(data.per_grup?.[grup] || 0)}</strong>
+              <div key={grup} className="legenda-baris">
+                <span>{grup}</span>
+                <strong><Rupiah nilai={data.per_grup?.[grup] || 0} /></strong>
               </div>
             ))}
           </div>
@@ -89,24 +107,26 @@ export default function Dashboard() {
 
       <div className="card">
         <h3>Pengeluaran per Kategori</h3>
-        <table className="tabel">
-          <thead>
-            <tr>
-              <th>Kategori</th>
-              <th>Grup</th>
-              <th>Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.per_kategori.map((item) => (
-              <tr key={item.kategori_id}>
-                <td>{item.nama}</td>
-                <td>{item.grup}</td>
-                <td>{rupiah(item.total)}</td>
+        <div className="tabel-wrap">
+          <table className="tabel">
+            <thead>
+              <tr>
+                <th>Kategori</th>
+                <th>Grup</th>
+                <th>Total</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {data.per_kategori.map((item) => (
+                <tr key={item.kategori_id}>
+                  <td>{item.nama}</td>
+                  <td>{item.grup}</td>
+                  <td><Rupiah nilai={item.total} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
         {data.per_kategori.length === 0 && (
           <p style={{ marginTop: 12 }}>Belum ada pengeluaran pada bulan ini.</p>
         )}

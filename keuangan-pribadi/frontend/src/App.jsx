@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Header from './components/Header.jsx';
 import Beranda from './pages/Beranda.jsx';
 import Dashboard from './pages/Dashboard.jsx';
@@ -13,6 +13,19 @@ export default function App() {
   const [pengguna, setPengguna] = useState(null);
   const [halaman, setHalaman] = useState('beranda');
   const [modeAuth, setModeAuth] = useState('login');
+  const [memuat, setMemuat] = useState(true);
+
+  // Pulihkan sesi dari cookie saat halaman dibuka (termasuk tab/mobile baru).
+  useEffect(() => {
+    fetch(`${API_URL}/api/auth/me`, { credentials: 'include' })
+      .then((respons) => {
+        if (!respons.ok) throw new Error('Belum login');
+        return respons.json();
+      })
+      .then((data) => setPengguna(data))
+      .catch(() => setPengguna(null))
+      .finally(() => setMemuat(false));
+  }, []);
 
   // Setelah login/register berhasil, arahkan ke beranda.
   function tanganiLogin(data) {
@@ -32,6 +45,14 @@ export default function App() {
       setHalaman('beranda');
       setModeAuth('login');
     }
+  }
+
+  if (memuat) {
+    return (
+      <div className="app">
+        <p>Memuat aplikasi...</p>
+      </div>
+    );
   }
 
   return (

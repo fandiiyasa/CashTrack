@@ -10,4 +10,17 @@ export async function cekKoneksi() {
   return hasil.rows[0].ok === 1;
 }
 
+// Migrasi ringan agar database lama tetap kompatibel dengan fitur baru.
+export async function pastikanSkema() {
+  await pool.query(
+    `ALTER TABLE kategori
+     ADD COLUMN IF NOT EXISTS grup VARCHAR(10) CHECK (grup IN ('Harian','Urgent'))`
+  );
+  await pool.query(
+    `INSERT INTO kategori (nama, tipe, grup)
+     SELECT '__BATAS_TOTAL__', 'keluar', NULL
+     WHERE NOT EXISTS (SELECT 1 FROM kategori WHERE nama = '__BATAS_TOTAL__')`
+  );
+}
+
 export default pool;

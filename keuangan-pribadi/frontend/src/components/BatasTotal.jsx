@@ -10,7 +10,7 @@ async function bacaJson(respons) {
   return isi;
 }
 
-export default function BatasTotal({ onBatas }) {
+export default function BatasTotal({ onBatas, onSimpan }) {
   const [data, setData] = useState(null);
   const [sedangEdit, setSedangEdit] = useState(false);
   const [nilai, setNilai] = useState('');
@@ -45,6 +45,8 @@ export default function BatasTotal({ onBatas }) {
       }).then(bacaJson);
       setSedangEdit(false);
       await muat();
+      // Beri tahu induk agar grafik/ringkasan ikut dihitung ulang.
+      if (onSimpan) onSimpan();
     } catch (error) {
       setPesan(error.message);
     }
