@@ -3,6 +3,12 @@ import BatasTotal from '../components/BatasTotal.jsx';
 import UnduhLaporan from '../components/UnduhLaporan.jsx';
 
 const API_URL = '';
+
+const namaBulan = (ym) => {
+  const [y, m] = ym.split('-');
+  const date = new Date(Number(y), Number(m) - 1, 1);
+  return date.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+};
 const GRUP = ['Harian', 'Urgent', 'Lainnya'];
 
 async function bacaJson(respons) {
@@ -48,29 +54,39 @@ function Rupiah({ nilai }) {
 }
 
 export default function Dashboard() {
+  const bulanIni = new Date().toISOString().slice(0, 7);
+  const [bulanTerpilih, setBulanTerpilih] = useState(bulanIni);
   const [data, setData] = useState(null);
   const [pesan, setPesan] = useState('');
   const [memuat, setMemuat] = useState(true);
 
-  const muatDashboard = useCallback(() => {
-    return fetch(`${API_URL}/api/dashboard`, { credentials: 'include' })
+  const muatDashboard = useCallback((bulan) => {
+    const b = bulan || bulanIni;
+    return fetch(`${API_URL}/api/dashboard?bulan=${b}`, { credentials: 'include', cache: 'no-store' })
       .then(bacaJson)
       .then((hasil) => {
         setData(hasil);
         return hasil;
       });
-  }, []);
+  }, [bulanIni]);
 
   useEffect(() => {
-    muatDashboard()
+    setMemuat(true);
+    muatDashboard(bulanTerpilih)
       .catch((error) => setPesan(error.message))
       .finally(() => setMemuat(false));
-  }, [muatDashboard]);
+  }, [bulanTerpilih, muatDashboard]);
+
+  function geserBulan(delta) {
+    const [y, m] = bulanTerpilih.split('-').map(Number);
+    const d = new Date(y, m - 1 + delta, 1);
+    setBulanTerpilih(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+  }
 
   // Batas total berubah -> hitung ulang grafik dan ringkasan.
   function tanganiPerubahanBatas() {
     setPesan('');
-    muatDashboard().catch((error) => setPesan(error.message));
+    muatDashboard(bulanTerpilih).catch((error) => setPesan(error.message));
   }
 
   if (memuat) {
@@ -105,6 +121,12 @@ export default function Dashboard() {
       <div>
         <h2>Dashboard</h2>
         <p>Bulan {data.bulan}</p>
+      </div>
+
+      <div className="month-sel">
+        <button type="button" onClick={() => geserBulan(-1)} aria-label="Bulan sebelumnya">‹</button>
+        <span>{namaBulan(bulanTerpilih)}</span>
+        <button type="button" onClick={() => geserBulan(1)} aria-label="Bulan berikutnya">›</button>
       </div>
 
       <BatasTotal onSimpan={tanganiPerubahanBatas} />
@@ -159,7 +181,7 @@ export default function Dashboard() {
               </tr>
             </thead>
             <tbody>
-              {data.per_kategori.map((item) => (
+              {data.per_kategori.filter((item) => item.total > 0).map((item) => (
                 <tr key={item.kategori_id}>
                   <td>{item.nama}</td>
                   <td>{item.grup}</td>
@@ -169,7 +191,7 @@ export default function Dashboard() {
             </tbody>
           </table>
         </div>
-        {data.per_kategori.length === 0 && (
+        {data.per_kategori.filter((item) => item.total > 0).length === 0 && (
           <p style={{ marginTop: 12 }}>Belum ada pengeluaran pada bulan ini.</p>
         )}
       </div>

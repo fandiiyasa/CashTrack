@@ -14,7 +14,7 @@
   --grup-harian: #6c5ce7;
   --grup-urgent: #e0605c;
   --grup-lainnya: #f0a500;
-  --grup-sisa: #e8e1d4;
+  --grup-sisa: #c9c0b0;
   --border: #e8e1d4;
   --input: #f7f3ea;
   --radius-sm: 12px;
@@ -770,7 +770,7 @@ button.danger {
 /* Rupiah: "Rp" dipisah supaya sejajar dengan angka */
 .nilai-rupiah {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: 4px;
   white-space: nowrap;
 }

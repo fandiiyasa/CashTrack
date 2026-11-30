@@ -8,7 +8,10 @@ const rupiah = (nilai) => `Rp ${Number(nilai).toLocaleString('id-ID')}`;
 
 // GET /api/dashboard — ringkasan, total per grup, dan batas total bulan ini.
 router.get('/', async (req, res) => {
-  const bulan = bulanBerjalan();
+  const bulan = req.query.bulan || bulanBerjalan();
+  if (!/^\d{4}-\d{2}$/.test(bulan)) {
+    return res.status(400).json({ pesan: 'Format bulan harus YYYY-MM' });
+  }
   const { awal, akhir } = rentangBulan(bulan);
 
   try {
@@ -31,7 +34,7 @@ router.get('/', async (req, res) => {
          )
          SELECT k.id AS kategori_id, k.nama, k.grup, COALESCE(p.total, 0) AS total
          FROM kategori k
-         LEFT JOIN pengeluaran p ON p.kategori_id = k.id
+         INNER JOIN pengeluaran p ON p.kategori_id = k.id
          WHERE k.tipe = 'keluar' AND k.nama <> $4
          ORDER BY k.id`,
         [req.user_id, awal, akhir, NAMA_KATEGORI_TOTAL]

@@ -29,6 +29,7 @@ const namaBulan = (ym) => {
 };
 
 export default function Transaksi() {
+  const bulanIni = new Date().toISOString().slice(0, 7);
   const [daftar, setDaftar] = useState([]);
   const [daftarKategori, setDaftarKategori] = useState([]);
   const [form, setForm] = useState(FORM_KOSONG);
@@ -37,7 +38,14 @@ export default function Transaksi() {
   const [memuat, setMemuat] = useState(true);
   const [tampilForm, setTampilForm] = useState(false);
   const [cari, setCari] = useState('');
+  const [bulanTerpilih, setBulanTerpilih] = useState(bulanIni);
   const inputKustomRef = useRef(null);
+
+  function geserBulan(delta) {
+    const [y, m] = bulanTerpilih.split('-').map(Number);
+    const d = new Date(y, m - 1 + delta, 1);
+    setBulanTerpilih(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+  }
 
   // Kategori buatan Beranda ikut tampil sebagai opsi, bukan hanya bawaan.
   const pilihanKategori = Array.from(new Set([
@@ -156,8 +164,8 @@ export default function Transaksi() {
     }
   }
 
-  const bulanIni = new Date().toISOString().slice(0, 7);
-  const daftarFilter = daftar.filter((item) => {
+  const daftarBulan = daftar.filter((item) => item.tanggal?.startsWith(bulanTerpilih));
+  const daftarFilter = daftarBulan.filter((item) => {
     if (!cari) return true;
     const q = cari.toLowerCase();
     return (
@@ -175,10 +183,10 @@ export default function Transaksi() {
   }, {});
   const tanggalUrut = Object.keys(grup).sort((a, b) => (a < b ? 1 : -1));
 
-  const totalKeluar = daftar
+  const totalKeluar = daftarBulan
     .filter((item) => item.tipe === 'keluar')
     .reduce((sum, item) => sum + Number(item.nominal), 0);
-  const totalMasuk = daftar
+  const totalMasuk = daftarBulan
     .filter((item) => item.tipe === 'masuk')
     .reduce((sum, item) => sum + Number(item.nominal), 0);
 
@@ -299,9 +307,9 @@ export default function Transaksi() {
       </div>
 
       <div className="month-sel">
-        <button type="button">‹</button>
-        <span>{namaBulan(bulanIni)}</span>
-        <button type="button">›</button>
+        <button type="button" onClick={() => geserBulan(-1)} aria-label="Bulan sebelumnya">‹</button>
+        <span>{namaBulan(bulanTerpilih)}</span>
+        <button type="button" onClick={() => geserBulan(1)} aria-label="Bulan berikutnya">›</button>
       </div>
 
       {memuat ? (
@@ -349,7 +357,7 @@ export default function Transaksi() {
         </>
       )}
 
-      {!memuat && daftar.length === 0 && <p>Belum ada transaksi.</p>}
+      {!memuat && daftarBulan.length === 0 && <p>Belum ada transaksi pada bulan ini.</p>}
       {pesan && <p className="pesan">{pesan}</p>}
     </section>
   );
