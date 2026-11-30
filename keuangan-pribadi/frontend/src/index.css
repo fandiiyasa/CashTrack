@@ -10,6 +10,11 @@
   --pink: #f6dce6;
   --red: #d64550;
   --green: #2e9e5b;
+  /* Warna donut statistik: tiap grup pengeluaran berbeda. */
+  --grup-harian: #6c5ce7;
+  --grup-urgent: #e0605c;
+  --grup-lainnya: #f0a500;
+  --grup-sisa: #e8e1d4;
   --border: #e8e1d4;
   --input: #f7f3ea;
   --radius-sm: 12px;
@@ -126,11 +131,19 @@ body {
 main {
   display: grid;
   gap: 16px;
+  min-width: 0;
 }
 
 .halaman {
   display: grid;
   gap: 16px;
+  min-width: 0;
+}
+
+/* Cegah grid item melebar mengikuti min-content (scroll horizontal di mobile). */
+main > *,
+.halaman > * {
+  min-width: 0;
 }
 
 .halaman h2 {
@@ -310,9 +323,13 @@ button.danger {
 
 .ringkasan {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   margin-top: 8px;
+}
+
+.ringkasan > * {
+  min-width: 0;
 }
 
 /* Alerts */
@@ -792,10 +809,22 @@ button.danger {
   border-radius: 50%;
   background: var(--white);
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 1px;
+}
+
+.donut-tengah strong {
   font-size: 12px;
   font-weight: 700;
+  line-height: 1.1;
+}
+
+.donut-tengah span {
+  font-size: 7px;
+  color: var(--gray);
+  white-space: nowrap;
 }
 
 .grafik-legenda {
@@ -815,6 +844,21 @@ button.danger {
 
 .legenda-baris span {
   color: var(--gray);
+}
+
+.label-grup {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.titik-warna {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
 }
 
 .tabel-wrap {

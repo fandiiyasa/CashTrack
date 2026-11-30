@@ -11,6 +11,32 @@ async function bacaJson(respons) {
   return isi;
 }
 
+// Warna tiap grup pengeluaran pada donut statistik.
+const WARNA_GRUP = {
+  Harian: 'var(--grup-harian)',
+  Urgent: 'var(--grup-urgent)',
+  Lainnya: 'var(--grup-lainnya)',
+};
+const WARNA_SISA = 'var(--grup-sisa)';
+
+// Susun conic-gradient dari bagian-bagian pengeluaran (skala bisa batas atau total).
+function buatGradien(bagian, skala) {
+  if (!skala) return `conic-gradient(${WARNA_SISA} 0% 100%)`;
+
+  let awal = 0;
+  const berhenti = [];
+  bagian.forEach(({ nilai, warna }) => {
+    const persen = (nilai / skala) * 100;
+    if (persen <= 0) return;
+    berhenti.push(`${warna} ${awal.toFixed(2)}% ${(awal + persen).toFixed(2)}%`);
+    awal += persen;
+  });
+
+  if (berhenti.length === 0) return `conic-gradient(${WARNA_SISA} 0% 100%)`;
+  if (awal < 100) berhenti.push(`${WARNA_SISA} ${awal.toFixed(2)}% 100%`);
+  return `conic-gradient(${berhenti.join(', ')})`;
+}
+
 // Rp dan angka dipisah agar rata dan tidak bergeser saat nominal berubah.
 function Rupiah({ nilai }) {
   return (
@@ -60,7 +86,19 @@ export default function Dashboard() {
   }
 
   const batas = data.batas_total?.batas;
-  const terpakai = batas ? Math.min(100, Math.round((data.total_keluar / batas) * 100)) : 0;
+  const totalKeluar = Number(data.total_keluar || 0);
+  const terpakai = batas ? Math.min(100, Math.round((totalKeluar / batas) * 100)) : 0;
+
+  // Donut menampilkan komposisi pengeluaran per grup + sisa batas.
+  const skala = Math.max(Number(batas || 0), totalKeluar, 1);
+  const bagian = GRUP.map((grup) => ({
+    nama: grup,
+    nilai: Number(data.per_grup?.[grup] || 0),
+    warna: WARNA_GRUP[grup],
+  }));
+  const sisaBatas = batas ? Math.max(0, Number(batas) - totalKeluar) : 0;
+  if (sisaBatas > 0) bagian.push({ nama: 'Sisa batas', nilai: sisaBatas, warna: WARNA_SISA });
+  const gradienDonut = buatGradien(bagian, skala);
 
   return (
     <section className="halaman">
@@ -89,16 +127,20 @@ export default function Dashboard() {
       <div className="card">
         <h3>Pengeluaran per Grup</h3>
         <div className="grafik-grup">
-          <div className="donut" style={{
-            background: `conic-gradient(var(--ink) 0% ${terpakai}%, var(--input) ${terpakai}% 100%)`,
-          }}>
-            <div className="donut-tengah">{terpakai}%</div>
+          <div className="donut" style={{ background: gradienDonut }} role="img" aria-label="Komposisi pengeluaran per grup">
+            <div className="donut-tengah">
+              <strong>{batas ? `${terpakai}%` : '100%'}</strong>
+              <span>{batas ? 'dari batas' : 'pengeluaran'}</span>
+            </div>
           </div>
           <div className="grafik-legenda">
-            {GRUP.map((grup) => (
-              <div key={grup} className="legenda-baris">
-                <span>{grup}</span>
-                <strong><Rupiah nilai={data.per_grup?.[grup] || 0} /></strong>
+            {bagian.map(({ nama, nilai, warna }) => (
+              <div key={nama} className="legenda-baris">
+                <span className="label-grup">
+                  <i className="titik-warna" style={{ background: warna }} aria-hidden="true" />
+                  {nama}
+                </span>
+                <strong><Rupiah nilai={nilai} /></strong>
               </div>
             ))}
           </div>
