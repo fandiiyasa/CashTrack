@@ -1,15 +1,13 @@
 import { Router } from 'express';
 import PDFDocument from 'pdfkit';
 import pool from '../db.js';
-import { bulanBerjalan, rentangBulan } from '../utils/bulan.js';
+import { bulanBerjalan, rentangBulan, mingguBerjalan, rentangMinggu } from '../utils/bulan.js';
 
 const router = Router();
 const rupiah = (nilai) => `Rp ${Number(nilai).toLocaleString('id-ID')}`;
 
-// Ambil transaksi dan ringkasan milik user untuk bulan yang diminta.
-async function ambilDataLaporan(user_id, bulan) {
-  const { awal, akhir } = rentangBulan(bulan);
-
+// Ambil transaksi dan ringkasan milik user untuk rentang tanggal yang diminta.
+async function ambilDataLaporan(user_id, awal, akhir) {
   const [transaksi, ringkasan] = await Promise.all([
     pool.query(
       `SELECT t.tanggal::text AS tanggal, k.nama AS kategori_nama,
@@ -43,6 +41,26 @@ function bulanDariPermintaan(req, res) {
     return null;
   }
   return bulan;
+}
+
+function mingguDariPermintaan(req, res) {
+  const minggu = req.query.minggu || mingguBerjalan();
+  try {
+    rentangMinggu(minggu);
+    return minggu;
+  } catch (error) {
+    res.status(400).json({ pesan: error.message });
+    return null;
+  }
+}
+
+function tanggalPendek(tanggal) {
+  return new Date(`${tanggal}T00:00:00Z`).toLocaleDateString('id-ID', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
 }
 
 const WARNA_HEADER = '#dbeafe';
@@ -156,25 +174,22 @@ function gambarTabelTransaksi(doc, transaksi) {
   return y;
 }
 
-// GET /api/laporan/pdf — buat PDF bertabel dan alirkan langsung ke response.
-router.get('/pdf', async (req, res) => {
-  const bulan = bulanDariPermintaan(req, res);
-  if (!bulan) return;
-
+// Buat PDF bertabel untuk satu rentang tanggal, lalu alirkan ke response.
+async function kirimLaporanPdf(req, res, { judul, periode, awal, akhir, namaFile }) {
   try {
-    const data = await ambilDataLaporan(req.user_id, bulan);
+    const data = await ambilDataLaporan(req.user_id, awal, akhir);
     res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `attachment; filename="laporan-transaksi-${bulan}.pdf"`);
+    res.setHeader('Content-Disposition', `attachment; filename="${namaFile}"`);
 
     const doc = new PDFDocument({ margin: 50, size: 'A4' });
     doc.pipe(res);
 
     // Judul dan ringkasan.
     doc.font('Helvetica-Bold').fontSize(18).fillColor('#111827')
-      .text('Laporan Transaksi Keuangan Pribadi', { align: 'center' });
+      .text(judul, { align: 'center' });
     doc.moveDown(0.3);
     doc.font('Helvetica').fontSize(11).fillColor('#475569')
-      .text(`Bulan: ${bulan}`, { align: 'center' });
+      .text(`Periode: ${periode}`, { align: 'center' });
     doc.moveDown(1);
 
     const saldo = data.total_masuk - data.total_keluar;
@@ -204,7 +219,7 @@ router.get('/pdf', async (req, res) => {
 
     if (data.transaksi.length === 0) {
       doc.font('Helvetica').fontSize(11).fillColor('#475569')
-        .text('Tidak ada transaksi pada bulan ini.');
+        .text('Tidak ada transaksi pada periode ini.');
     } else {
       doc.font('Helvetica-Bold').fontSize(12).fillColor('#111827')
         .text('Rincian Transaksi');
@@ -217,6 +232,36 @@ router.get('/pdf', async (req, res) => {
     console.error('Gagal membuat PDF:', error.message);
     if (!res.headersSent) res.status(500).json({ pesan: 'Gagal membuat laporan PDF' });
   }
+}
+
+// GET /api/laporan/pdf — laporan bulanan dalam bentuk PDF bertabel.
+router.get('/pdf', async (req, res) => {
+  const bulan = bulanDariPermintaan(req, res);
+  if (!bulan) return;
+
+  const { awal, akhir } = rentangBulan(bulan);
+  await kirimLaporanPdf(req, res, {
+    judul: 'Laporan Transaksi Keuangan Pribadi',
+    periode: `Bulan ${bulan}`,
+    awal,
+    akhir,
+    namaFile: `laporan-transaksi-${bulan}.pdf`,
+  });
+});
+
+// GET /api/laporan/mingguan/pdf — laporan mingguan (Senin-Minggu) dalam PDF.
+router.get('/mingguan/pdf', async (req, res) => {
+  const minggu = mingguDariPermintaan(req, res);
+  if (!minggu) return;
+
+  const { awal, akhir } = rentangMinggu(minggu);
+  await kirimLaporanPdf(req, res, {
+    judul: 'Laporan Transaksi Mingguan',
+    periode: `Minggu ${minggu} (${tanggalPendek(awal)} - ${tanggalPendek(akhir)})`,
+    awal,
+    akhir,
+    namaFile: `laporan-transaksi-minggu-${minggu}.pdf`,
+  });
 });
 
 export default router;

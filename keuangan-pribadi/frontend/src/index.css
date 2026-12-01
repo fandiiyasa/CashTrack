@@ -17,6 +17,8 @@
   --grup-sisa: #c9c0b0;
   --border: #e8e1d4;
   --input: #f7f3ea;
+  --lavText: #5b4b8a;
+  --pinkText: #9d4767;
   --radius-sm: 12px;
   --radius-md: 16px;
   --radius-lg: 22px;
@@ -26,6 +28,44 @@
   font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   color: var(--ink);
   background: var(--bg);
+}
+
+/* Tema gelap: seluruh warna utama memakai variabel yang sama dengan tema terang. */
+:root[data-tema='gelap'] {
+  --bg: #0f1115;
+  --white: #1b1f27;
+  --ink: #f3f4f6;
+  --gray: #9ca3af;
+  --gray2: #cbd5e1;
+  --yellow: #facc15;
+  --yellow-soft: #3a3215;
+  --lavender: #312e48;
+  --pink: #3b2733;
+  --red: #f87171;
+  --green: #4ade80;
+  --border: #374151;
+  --input: #111827;
+  --lavText: #c4b5fd;
+  --pinkText: #f9a8d4;
+  --grup-sisa: #4b5563;
+  --shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.5);
+}
+
+/* Warna tambahan yang tidak memakai variabel langsung. */
+:root[data-tema='gelap'] .kartu {
+  background: #172033;
+}
+
+:root[data-tema='gelap'] .alert {
+  border-color: #7f1d1d;
+  background: #2a1515;
+  color: #fecaca;
+}
+
+:root[data-tema='gelap'] .hapus-kategori {
+  border-color: #7f1d1d;
+  background: #2a1515;
 }
 
 * {
@@ -125,6 +165,10 @@ body {
   object-fit: contain;
 }
 
+:root[data-tema='gelap'] .header .actions button img {
+  filter: invert(1);
+}
+
 .header h1 {
   margin: 0;
   font-size: 20px;
@@ -190,11 +234,29 @@ main > *,
 
 .nav button {
   flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
   background: var(--white);
   color: var(--ink);
   border: 1px solid var(--border);
   font-size: 12px;
   padding: 10px 12px;
+}
+
+.nav button img {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  object-fit: contain;
+  border-radius: 3px;
+}
+
+.nav button.aktif {
+  border-color: var(--ink);
+  font-weight: 700;
 }
 
 .nav button:hover {
@@ -676,6 +738,47 @@ button.danger {
   width: auto;
 }
 
+.form-unduh {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.baris-unduh {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.baris-unduh label {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.baris-unduh input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--input);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+
+.baris-unduh button {
+  flex-shrink: 0;
+  width: auto;
+  padding: 10px 12px;
+  font-size: 12px;
+}
+
 /* Auth links */
 .tautan-auth {
   margin: 12px 0 0;
@@ -1092,6 +1195,136 @@ button.danger {
   margin: 8px 0 0 !important;
   font-size: 11px !important;
   color: var(--gray) !important;
+}
+
+/* Pengaturan */
+.profil-ringkas {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.profil-ringkas .avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--lavender);
+  color: var(--lavText);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.profil-teks {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.profil-teks strong {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.profil-teks span {
+  font-size: 12px;
+  color: var(--gray);
+  overflow-wrap: anywhere;
+}
+
+.tombol-profil {
+  margin-top: 12px;
+  width: 100%;
+}
+
+.profil-detail {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.profil-detail > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.profil-detail span {
+  color: var(--gray);
+}
+
+.profil-detail strong {
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.opsi-pengaturan {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.opsi-pengaturan button {
+  flex: 1;
+  min-width: 0;
+}
+
+.opsi-pengaturan .opsi-aktif {
+  background: var(--ink);
+  color: var(--white);
+  border: 1px solid var(--ink);
+}
+
+/* Mode desktop: konten lebih lebar dan kartu berjejer dua kolom. */
+:root[data-tampilan='desktop'] .app {
+  max-width: 1040px;
+}
+
+:root[data-tampilan='desktop'] .halaman {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+:root[data-tampilan='desktop'] .halaman > div:first-child,
+:root[data-tampilan='desktop'] .month-sel,
+:root[data-tampilan='desktop'] .ringkasan,
+:root[data-tampilan='desktop'] .unduh {
+  grid-column: 1 / -1;
+}
+
+/* Mode landscape: ruang pendek dipakai maksimal dengan dua kolom. */
+@media (orientation: landscape) and (max-height: 620px) {
+  .app {
+    max-width: 100%;
+    padding: 10px;
+  }
+
+  .header {
+    padding: 10px 16px;
+    margin-bottom: 10px;
+  }
+
+  .halaman {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .halaman > div:first-child,
+  .month-sel,
+  .ringkasan,
+  .unduh {
+    grid-column: 1 / -1;
+  }
+
+  .nav button {
+    padding: 8px 10px;
+  }
 }
 
 /* Responsive */

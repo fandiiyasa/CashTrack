@@ -8,7 +8,7 @@
 - **Frontend:** setiap `fetch` harus menyertakan `credentials: 'include'`; backend mengizinkan origin `CORS_ORIGIN` dengan `credentials: true`.
 - **Error:** berupa JSON `{ "pesan": "..." }`.
 - **Penulisan data:** `user_id` selalu berasal dari session, bukan dari body/query. Seluruh query memakai parameter `$1`, `$2`, ...
-- **Format tanggal:** transaksi `YYYY-MM-DD`; anggaran dan laporan `YYYY-MM`.
+- **Format tanggal:** transaksi `YYYY-MM-DD`; anggaran dan laporan bulanan `YYYY-MM`; laporan mingguan `YYYY-Www` (minggu ISO, Senin-Minggu).
 
 ### Ringkasan endpoint
 
@@ -32,7 +32,8 @@
 | POST | `/api/anggaran/total` | Ya | Simpan batas total (update baris bulan yang sama) |
 | GET | `/api/anggaran` | Ya | Daftar batas per kategori (lama, tanpa `__BATAS_TOTAL__`) |
 | POST | `/api/anggaran` | Ya | UPSERT batas per kategori (lama; tolak `__BATAS_TOTAL__`) |
-| GET | `/api/laporan/pdf` | Ya | Unduh laporan PDF |
+| GET | `/api/laporan/pdf` | Ya | Unduh laporan PDF bulanan |
+| GET | `/api/laporan/mingguan/pdf` | Ya | Unduh laporan PDF mingguan (Senin-Minggu) |
 | GET | `/api/laporan/excel` | Ya | Unduh laporan Excel |
 
 ---
@@ -323,6 +324,16 @@ Respons: `application/pdf`, header `Content-Disposition: attachment; filename="l
 curl -b cookie.txt -o laporan.pdf "http://localhost:5000/api/laporan/pdf?bulan=2026-11"
 ```
 
+### `GET /api/laporan/mingguan/pdf`
+
+Query parameter opsional `minggu=YYYY-Www`; tanpa parameter memakai minggu ISO berjalan. Rentang yang dipakai adalah Senin sampai Minggu pada minggu tersebut.
+
+Respons: `application/pdf`, header `Content-Disposition: attachment; filename="laporan-transaksi-minggu-2026-W48.pdf"`. Isi sama dengan laporan bulanan, dengan periode bertuliskan minggu dan rentang tanggalnya.
+
+```powershell
+curl -b cookie.txt -o laporan-minggu.pdf "http://localhost:5000/api/laporan/mingguan/pdf?minggu=2026-W48"
+```
+
 ### `GET /api/laporan/excel`
 
 Query parameter sama seperti PDF. Respons: `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`, nama file `laporan-transaksi-2026-11.xlsx`. Workbook memiliki dua sheet:
@@ -334,7 +345,7 @@ Query parameter sama seperti PDF. Respons: `application/vnd.openxmlformats-offic
 curl -b cookie.txt -o laporan.xlsx "http://localhost:5000/api/laporan/excel?bulan=2026-11"
 ```
 
-**Error bersama:** `400` format bulan salah, `401` belum login, `500` gagal membuat file.
+**Error bersama:** `400` format bulan/minggu salah, `401` belum login, `500` gagal membuat file.
 
 ---
 

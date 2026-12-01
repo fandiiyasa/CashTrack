@@ -1,7 +1,7 @@
-import ikonKeluar from '../assets/logout.png';
+import ikonPengaturan from '../assets/pengaturan.svg';
 
-// Komponen header: menampilkan avatar, sapaan, dan aksi cepat.
-export default function Header({ judul, pengguna, onLogout }) {
+// Komponen header: menampilkan avatar, sapaan, dan tombol pengaturan.
+export default function Header({ judul, pengguna, onBukaPengaturan }) {
   const inisial = pengguna?.nama
     ? pengguna.nama
         .split(' ')
@@ -20,8 +20,13 @@ export default function Header({ judul, pengguna, onLogout }) {
           <p className="name">{pengguna.nama}</p>
         </div>
         <div className="actions">
-          <button type="button" aria-label="Keluar" onClick={onLogout}>
-            <img src={ikonKeluar} alt="" aria-hidden="true" />
+          <button
+            type="button"
+            aria-label="Pengaturan"
+            title="Pengaturan"
+            onClick={onBukaPengaturan}
+          >
+            <img src={ikonPengaturan} alt="" aria-hidden="true" />
           </button>
         </div>
       </header>
