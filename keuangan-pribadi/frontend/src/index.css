@@ -309,6 +309,28 @@ button.danger {
   border: none;
 }
 
+/* Panel login: logo dan nama website di atas, rata tengah. */
+.brand-login {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.logo-login {
+  width: 72px;
+  height: 72px;
+  display: block;
+}
+
+.nama-website {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  text-align: center;
+}
+
 .kartu {
   display: grid;
   gap: 6px;

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import logoCashTrack from '../assets/cashtrack-logo.svg';
 
 const API_URL = '';
 
@@ -35,7 +36,11 @@ export default function Login({ onLogin, onSwitchToRegister }) {
   }
 
   return (
-    <section className="card">
+    <section className="card panel-login">
+      <div className="brand-login">
+        <img className="logo-login" src={logoCashTrack} alt="Logo Cash Track" />
+        <h1 className="nama-website">Cash Track</h1>
+      </div>
       <h2 style={{ margin: '0 0 4px' }}>Masuk ke akunmu</h2>
       <p style={{ margin: '0 0 16px' }}>Catat pemasukan dan pengeluaran dengan rapi.</p>
       <form className="form" onSubmit={tanganiSubmit}>

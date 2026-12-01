@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
 const API_URL = '';
-const KATEGORI_UTAMA = ['Makan', 'Jajan', 'Belanja Harian', 'Hiburan', 'Kebutuhan Urgent', 'Transportasi'];
 const LAINNYA = 'Lainnya (Tulis Sendiri...)';
 const FORM_KOSONG = {
   kategori_pilihan: '',
@@ -50,28 +49,25 @@ export default function Transaksi() {
     setBulanTerpilih(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
   }
 
-  // Kategori buatan Beranda ikut tampil sebagai opsi, bukan hanya bawaan.
-  const pilihanKategori = Array.from(new Set([
-    ...KATEGORI_UTAMA,
-    ...daftarKategori.map((item) => item.nama).filter(Boolean),
-  ]));
+  // Opsi mengikuti kategori dari Beranda; kategori yang dihapus tidak ikut tampil.
+  const pilihanKategori = Array.from(
+    new Set(daftarKategori.map((item) => item.nama).filter(Boolean))
+  ).sort((a, b) => a.localeCompare(b, 'id'));
+
+  async function muatData() {
+    const [transaksi, kategori] = await Promise.all([
+      ambilApi('/api/transaksi'),
+      ambilApi('/api/kategori').catch(() => []),
+    ]);
+    setDaftar(transaksi);
+    setDaftarKategori(Array.isArray(kategori) ? kategori : []);
+  }
 
   useEffect(() => {
-    async function muatAwal() {
-      try {
-        const [transaksi, kategori] = await Promise.all([
-          ambilApi('/api/transaksi'),
-          ambilApi('/api/kategori').catch(() => []),
-        ]);
-        setDaftar(transaksi);
-        setDaftarKategori(Array.isArray(kategori) ? kategori : []);
-      } catch (error) {
-        setPesan(error.message);
-      } finally {
-        setMemuat(false);
-      }
-    }
-    muatAwal();
+    muatData()
+      .catch((error) => setPesan(error.message))
+      .finally(() => setMemuat(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -81,7 +77,7 @@ export default function Transaksi() {
   }, [form.kategori_pilihan]);
 
   async function muatUlang() {
-    setDaftar(await ambilApi('/api/transaksi'));
+    await muatData();
   }
 
   function ubahForm(event) {
