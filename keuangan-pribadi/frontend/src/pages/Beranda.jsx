@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import BatasTotal from '../components/BatasTotal.jsx';
 
 const API_URL = '';
@@ -12,8 +12,7 @@ async function bacaJson(respons) {
 
 export default function Beranda({ pengguna, onKeDashboard }) {
   const [grup, setGrup] = useState('Harian');
-  const [kategoriId, setKategoriId] = useState('');
-  const [kategoriBaru, setKategoriBaru] = useState('');
+  const [namaKategori, setNamaKategori] = useState('');
   const [daftarKategori, setDaftarKategori] = useState([]);
   const [batas, setBatas] = useState(null);
   const [pesan, setPesan] = useState('');
@@ -22,13 +21,6 @@ export default function Beranda({ pengguna, onKeDashboard }) {
   const [menyimpan, setMenyimpan] = useState(false);
   const [menghapusId, setMenghapusId] = useState(null);
   const [konfirmasiHapus, setKonfirmasiHapus] = useState(null);
-  const inputBaruRef = useRef(null);
-
-  useEffect(() => {
-    if (kategoriId === '__baru__') {
-      inputBaruRef.current?.focus();
-    }
-  }, [kategoriId]);
 
   async function muatKategori() {
     const data = await fetch(`${API_URL}/api/kategori`, {
@@ -52,28 +44,22 @@ export default function Beranda({ pengguna, onKeDashboard }) {
     setPesan('');
     setSukses('');
 
-    const baru = kategoriId === '__baru__';
-    const namaBaru = kategoriBaru.trim();
-    if (baru ? !namaBaru : !kategoriId) {
-      setPesan('Pilih kategori atau ketik nama kategori baru');
+    const bersih = namaKategori.trim();
+    if (!bersih) {
+      setPesan('Nama kategori wajib diisi');
       return;
     }
 
     setMenyimpan(true);
     try {
-      const body = baru
-        ? { nama: namaBaru, grup }
-        : { kategori_id: Number(kategoriId), grup };
-
       const hasil = await fetch(`${API_URL}/api/kategori`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
+        body: JSON.stringify({ nama: bersih, grup }),
       }).then(bacaJson);
 
-      setKategoriId('');
-      setKategoriBaru('');
+      setNamaKategori('');
       await muatKategori();
       setSukses(`Kategori "${hasil.nama}" dimasukkan ke grup ${grup}.`);
     } catch (error) {
@@ -95,9 +81,8 @@ export default function Beranda({ pengguna, onKeDashboard }) {
         credentials: 'include',
       }).then(bacaJson);
       setKonfirmasiHapus(null);
-      if (String(kategoriId) === String(item.id)) {
-        setKategoriId('');
-        setKategoriBaru('');
+      if (namaKategori.trim().toLowerCase() === item.nama.toLowerCase()) {
+        setNamaKategori('');
       }
       await muatKategori();
       setSukses(hasil.pesan);
@@ -149,7 +134,7 @@ export default function Beranda({ pengguna, onKeDashboard }) {
 
       <div className="card">
         <h3>Kelompok Kategori Pengeluaran</h3>
-        <p>Pilih grup untuk tiap kategori.</p>
+        <p>Ketik nama kategori, lalu pilih grupnya.</p>
 
         <div className="pilih-grup">
           {GRUP.map((item) => (
@@ -170,35 +155,17 @@ export default function Beranda({ pengguna, onKeDashboard }) {
 
         <form className="form" onSubmit={simpanKategori}>
           <label>
-            Kategori untuk grup {grup}
-            <select
-              value={kategoriId}
-              onChange={(event) => setKategoriId(event.target.value)}
+            Nama kategori untuk grup {grup}
+            <input
+              type="text"
+              value={namaKategori}
+              onChange={(event) => setNamaKategori(event.target.value)}
+              placeholder="Mis. Kesehatan"
+              maxLength={50}
+              autoComplete="off"
               required
-            >
-              <option value="">Pilih kategori</option>
-              {kategoriKeluar.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.nama}{item.grup ? ` (${item.grup})` : ''}
-                </option>
-              ))}
-              <option value="__baru__">Lainnya (ketik sendiri)</option>
-            </select>
+            />
           </label>
-
-          {kategoriId === '__baru__' && (
-            <label>
-              Nama kategori baru
-              <input
-                ref={inputBaruRef}
-                type="text"
-                value={kategoriBaru}
-                onChange={(event) => setKategoriBaru(event.target.value)}
-                placeholder="Mis. Kesehatan"
-                required
-              />
-            </label>
-          )}
 
           <button type="submit" disabled={menyimpan}>
             {menyimpan ? 'Menyimpan...' : 'Simpan Kategori'}
