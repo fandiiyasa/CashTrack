@@ -107,10 +107,11 @@ export default function Transaksi() {
   function mulaiEdit(item) {
     const nama = item.kategori_nama || '';
     const pilihanUtama = pilihanKategori.includes(nama);
+    setPesan(!nama ? 'Pilih kategori baru untuk transaksi ini.' : '');
     setIdEdit(item.id);
     setForm({
-      kategori_pilihan: pilihanUtama ? nama : LAINNYA,
-      kategori_kustom: pilihanUtama ? '' : nama,
+      kategori_pilihan: !nama ? '' : pilihanUtama ? nama : LAINNYA,
+      kategori_kustom: !nama || pilihanUtama ? '' : nama,
       tipe: item.tipe,
       nominal: String(item.nominal),
       tanggal: item.tanggal,
@@ -173,6 +174,7 @@ export default function Transaksi() {
     const q = cari.toLowerCase();
     return (
       item.kategori_nama?.toLowerCase().includes(q) ||
+      (!item.kategori_nama && 'tanpa kategori'.includes(q)) ||
       item.catatan?.toLowerCase().includes(q) ||
       item.tanggal?.includes(q)
     );
@@ -325,10 +327,10 @@ export default function Transaksi() {
               {grup[tgl].map((item) => (
                 <div className="list-item" key={item.id}>
                   <div className="icon" style={{ background: item.tipe === 'masuk' ? 'var(--lavender)' : 'var(--pink)' }}>
-                    {item.kategori_nama?.[0] || '?'}
+                    {item.kategori_nama ? item.kategori_nama[0] : '?'}
                   </div>
                   <div className="info">
-                    <p className="title">{item.kategori_nama}</p>
+                    <p className="title">{item.kategori_nama || 'Tanpa kategori'}</p>
                     <p className="sub">{item.catatan || item.tipe}</p>
                   </div>
                   <div className="rincian-nominal">

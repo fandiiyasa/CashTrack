@@ -23,7 +23,7 @@ router.get('/', async (req, res) => {
          WHERE user_id = $1 AND tanggal >= $2::date AND tanggal < $3::date`,
         [req.user_id, awal, akhir]
       ),
-      // Total pengeluaran per kategori (kategori khusus batas total tidak dihitung).
+      // Total pengeluaran per kategori; transaksi tanpa kategori masuk "Lainnya".
       pool.query(
         `WITH pengeluaran AS (
            SELECT kategori_id, SUM(nominal) AS total
@@ -31,12 +31,20 @@ router.get('/', async (req, res) => {
            WHERE user_id = $1 AND tipe = 'keluar'
              AND tanggal >= $2::date AND tanggal < $3::date
            GROUP BY kategori_id
+         ), gabungan AS (
+           SELECT k.id AS kategori_id, k.nama, k.grup, p.total
+           FROM kategori k
+           INNER JOIN pengeluaran p ON p.kategori_id = k.id
+           WHERE k.tipe = 'keluar' AND k.nama <> $4
+           UNION ALL
+           SELECT NULL::int AS kategori_id, 'Tanpa kategori'::varchar AS nama,
+                  'Lainnya'::varchar AS grup, p.total
+           FROM pengeluaran p
+           WHERE p.kategori_id IS NULL
          )
-         SELECT k.id AS kategori_id, k.nama, k.grup, COALESCE(p.total, 0) AS total
-         FROM kategori k
-         INNER JOIN pengeluaran p ON p.kategori_id = k.id
-         WHERE k.tipe = 'keluar' AND k.nama <> $4
-         ORDER BY k.id`,
+         SELECT kategori_id, nama, grup, total
+         FROM gabungan
+         ORDER BY kategori_id NULLS LAST`,
         [req.user_id, awal, akhir, NAMA_KATEGORI_TOTAL]
       ),
       ringkasanBatasTotal(req.user_id, bulan),

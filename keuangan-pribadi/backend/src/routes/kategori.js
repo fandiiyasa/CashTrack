@@ -80,8 +80,8 @@ router.post('/', async (req, res) => {
   }
 });
 
-// DELETE /api/kategori/:id — hapus kategori apa pun yang ditampilkan di Beranda.
-// Transaksi yang memakainya dipindahkan ke "Lainnya" agar riwayat tetap tersimpan.
+// DELETE /api/kategori/:id — hapus kategori permanen tanpa membuat pengganti.
+// Transaksi yang memakainya direset (kategori_id = NULL) agar tidak ada kategori baru muncul.
 router.delete('/:id', async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id <= 0) {
@@ -106,31 +106,10 @@ router.delete('/:id', async (req, res) => {
       return res.status(400).json({ pesan: 'Kategori batas total tidak boleh dihapus' });
     }
 
-    const kategori = cari.rows[0];
-
-    // Cari/buat kategori penampung agar transaksi lama tidak kehilangan kategori.
-    const namaPengganti =
-      kategori.nama.toLowerCase() === 'lainnya' ? 'Lainnya (Umum)' : 'Lainnya';
-    const cariPengganti = await klien.query(
-      `SELECT id FROM kategori
-       WHERE LOWER(nama) = LOWER($1) AND tipe IS NOT DISTINCT FROM $2 AND id <> $3
-       LIMIT 1`,
-      [namaPengganti, kategori.tipe, id]
-    );
-    let penggantiId;
-    if (cariPengganti.rowCount > 0) {
-      penggantiId = cariPengganti.rows[0].id;
-    } else {
-      const buat = await klien.query(
-        `INSERT INTO kategori (nama, tipe, grup) VALUES ($1, $2, NULL) RETURNING id`,
-        [namaPengganti, kategori.tipe]
-      );
-      penggantiId = buat.rows[0].id;
-    }
-
-    const pindah = await klien.query(
-      'UPDATE transaksi SET kategori_id = $1 WHERE kategori_id = $2',
-      [penggantiId, id]
+    // Reset transaksi lebih dulu agar FK tidak menghalangi penghapusan kategori.
+    const direset = await klien.query(
+      'UPDATE transaksi SET kategori_id = NULL WHERE kategori_id = $1',
+      [id]
     );
     // Anggaran per kategori adalah fitur lama; barisnya ikut dibersihkan.
     const hapusAnggaran = await klien.query('DELETE FROM anggaran WHERE kategori_id = $1', [id]);
@@ -141,9 +120,9 @@ router.delete('/:id', async (req, res) => {
     );
     await klien.query('COMMIT');
     res.json({
-      pesan: `Kategori "${hapus.rows[0].nama}" dihapus. ${pindah.rowCount} transaksi dipindahkan ke "${namaPengganti}".`,
+      pesan: `Kategori "${hapus.rows[0].nama}" dihapus permanen. ${direset.rowCount} transaksi direset tanpa kategori.`,
       kategori: hapus.rows[0],
-      transaksiDipindahkan: pindah.rowCount,
+      transaksiDireset: direset.rowCount,
       anggaranDihapus: hapusAnggaran.rowCount,
     });
   } catch (error) {

@@ -95,6 +95,10 @@ export default function Beranda({ pengguna, onKeDashboard }) {
         credentials: 'include',
       }).then(bacaJson);
       setKonfirmasiHapus(null);
+      if (String(kategoriId) === String(item.id)) {
+        setKategoriId('');
+        setKategoriBaru('');
+      }
       await muatKategori();
       setSukses(hasil.pesan);
     } catch (error) {
@@ -257,8 +261,8 @@ export default function Beranda({ pengguna, onKeDashboard }) {
           >
             <h3 id="judul-konfirmasi">Konfirmasi penghapusan</h3>
             <p>
-              Hapus kategori <strong>{konfirmasiHapus.nama}</strong>? Transaksi yang
-              memakainya akan dipindahkan ke kategori <strong>Lainnya</strong>.
+              Hapus kategori <strong>{konfirmasiHapus.nama}</strong> secara permanen?
+              Kategori ini akan hilang dan transaksi yang memakainya direset tanpa kategori.
             </p>
             <div className="modal-aksi">
               <button type="button" onClick={() => setKonfirmasiHapus(null)}>Batal</button>

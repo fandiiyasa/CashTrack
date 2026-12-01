@@ -185,7 +185,7 @@ export default function Dashboard() {
             </thead>
             <tbody>
               {data.per_kategori.filter((item) => item.total > 0).map((item) => (
-                <tr key={item.kategori_id}>
+                <tr key={item.kategori_id ?? 'tanpa-kategori'}>
                   <td>{item.nama}</td>
                   <td>{item.grup}</td>
                   <td><Rupiah nilai={item.total} /></td>
