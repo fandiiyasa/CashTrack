@@ -1,4 +1,4 @@
-import ikonKeluar from '../assets/logout.jpg';
+import ikonKeluar from '../assets/logout.png';
 
 // Komponen header: menampilkan avatar, sapaan, dan aksi cepat.
 export default function Header({ judul, pengguna, onLogout }) {
