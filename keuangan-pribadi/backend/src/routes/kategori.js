@@ -80,4 +80,64 @@ router.post('/', async (req, res) => {
   }
 });
 
+// DELETE /api/kategori/:id — hapus kategori yang tidak sedang dipakai.
+// Kategori batas total dan kategori yang masih dipakai transaksi/anggaran ditolak.
+router.delete('/:id', async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    return res.status(400).json({ pesan: 'id kategori tidak valid' });
+  }
+
+  const klien = await pool.connect();
+  try {
+    await klien.query('BEGIN');
+
+    // Kunci baris agar tidak ada transaksi baru yang memakai kategori saat pengecekan.
+    const cari = await klien.query(
+      'SELECT id, nama, tipe, grup FROM kategori WHERE id = $1 FOR UPDATE',
+      [id]
+    );
+    if (cari.rowCount === 0) {
+      await klien.query('ROLLBACK');
+      return res.status(404).json({ pesan: 'Kategori tidak ditemukan' });
+    }
+    if (cari.rows[0].nama === NAMA_KATEGORI_TOTAL) {
+      await klien.query('ROLLBACK');
+      return res.status(400).json({ pesan: 'Kategori batas total tidak boleh dihapus' });
+    }
+
+    const [transaksi, anggaran] = await Promise.all([
+      klien.query('SELECT COUNT(*)::int AS jumlah FROM transaksi WHERE kategori_id = $1', [id]),
+      klien.query('SELECT COUNT(*)::int AS jumlah FROM anggaran WHERE kategori_id = $1', [id]),
+    ]);
+    const jumlahTransaksi = Number(transaksi.rows[0].jumlah);
+    const jumlahAnggaran = Number(anggaran.rows[0].jumlah);
+
+    if (jumlahTransaksi > 0 || jumlahAnggaran > 0) {
+      await klien.query('ROLLBACK');
+      return res.status(409).json({
+        pesan: `Kategori "${cari.rows[0].nama}" masih dipakai ${jumlahTransaksi} transaksi dan ${jumlahAnggaran} anggaran, sehingga tidak bisa dihapus`,
+        transaksi: jumlahTransaksi,
+        anggaran: jumlahAnggaran,
+      });
+    }
+
+    const hapus = await klien.query(
+      'DELETE FROM kategori WHERE id = $1 RETURNING id, nama, tipe, grup',
+      [id]
+    );
+    await klien.query('COMMIT');
+    res.json({
+      pesan: `Kategori "${hapus.rows[0].nama}" berhasil dihapus`,
+      kategori: hapus.rows[0],
+    });
+  } catch (error) {
+    await klien.query('ROLLBACK').catch(() => {});
+    console.error('Gagal menghapus kategori:', error.message);
+    res.status(500).json({ pesan: 'Gagal menghapus kategori' });
+  } finally {
+    klien.release();
+  }
+});
+
 export default router;

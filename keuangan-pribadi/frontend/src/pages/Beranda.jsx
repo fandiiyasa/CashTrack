@@ -20,6 +20,7 @@ export default function Beranda({ pengguna, onKeDashboard }) {
   const [sukses, setSukses] = useState('');
   const [memuat, setMemuat] = useState(true);
   const [menyimpan, setMenyimpan] = useState(false);
+  const [menghapusId, setMenghapusId] = useState(null);
   const inputBaruRef = useRef(null);
 
   useEffect(() => {
@@ -43,6 +44,7 @@ export default function Beranda({ pengguna, onKeDashboard }) {
   }, []);
 
   const kategoriKeluar = daftarKategori.filter((item) => item.tipe === 'keluar');
+  const kategoriTanpaGrup = daftarKategori.filter((item) => !item.grup);
 
   async function simpanKategori(event) {
     event.preventDefault();
@@ -78,6 +80,50 @@ export default function Beranda({ pengguna, onKeDashboard }) {
     } finally {
       setMenyimpan(false);
     }
+  }
+
+  async function hapusKategori(item) {
+    setPesan('');
+    setSukses('');
+    if (!window.confirm(`Hapus kategori "${item.nama}"?`)) return;
+
+    setMenghapusId(item.id);
+    try {
+      const hasil = await fetch(`${API_URL}/api/kategori/${item.id}`, {
+        method: 'DELETE',
+        credentials: 'include',
+      }).then(bacaJson);
+      await muatKategori();
+      setSukses(hasil.pesan);
+    } catch (error) {
+      setPesan(error.message);
+    } finally {
+      setMenghapusId(null);
+    }
+  }
+
+  function daftarItem(isi) {
+    if (isi.length === 0) {
+      return <p style={{ fontSize: 12, color: 'var(--gray)' }}>Belum ada kategori.</p>;
+    }
+    return (
+      <ul>
+        {isi.map((item) => (
+          <li key={item.id} className="baris-kategori">
+            <span>{item.nama}</span>
+            <button
+              type="button"
+              className="hapus-kategori"
+              disabled={menghapusId === item.id}
+              onClick={() => hapusKategori(item)}
+              aria-label={`Hapus kategori ${item.nama}`}
+            >
+              {menghapusId === item.id ? '...' : 'Hapus'}
+            </button>
+          </li>
+        ))}
+      </ul>
+    );
   }
 
   const batasAda = batas?.batas !== null && batas?.batas !== undefined;
@@ -161,18 +207,17 @@ export default function Beranda({ pengguna, onKeDashboard }) {
               return (
                 <div className="kartu-grup" key={namaGrup}>
                   <h4>{namaGrup}</h4>
-                  {isi.length === 0 ? (
-                    <p style={{ fontSize: 12, color: 'var(--gray)' }}>Belum ada kategori.</p>
-                  ) : (
-                    <ul>
-                      {isi.map((item) => (
-                        <li key={item.id}>{item.nama}</li>
-                      ))}
-                    </ul>
-                  )}
+                  {daftarItem(isi)}
                 </div>
               );
             })}
+          </div>
+        )}
+
+        {kategoriTanpaGrup.length > 0 && (
+          <div className="kartu-grup kartu-tanpa-grup">
+            <h4>Belum dikelompokkan</h4>
+            {daftarItem(kategoriTanpaGrup)}
           </div>
         )}
 

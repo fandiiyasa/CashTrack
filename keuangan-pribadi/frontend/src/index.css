@@ -488,6 +488,35 @@ button.danger {
   margin: 2px 0;
 }
 
+.kartu-tanpa-grup {
+  margin-top: 12px;
+}
+
+.baris-kategori {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  list-style: none;
+  padding: 4px 0 4px 6px;
+}
+
+.baris-kategori > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.hapus-kategori {
+  padding: 3px 8px;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  background: #fff5f5;
+  color: var(--red);
+  font-size: 10px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
 .tombol-dashboard {
   display: flex;
   margin-top: 16px;

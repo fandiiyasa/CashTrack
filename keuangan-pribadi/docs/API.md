@@ -20,6 +20,8 @@
 | POST | `/api/auth/logout` | Ya | Hapus session |
 | GET | `/api/health` | Ya | Cek koneksi database |
 | GET | `/api/kategori` | Ya | Daftar kategori |
+| POST | `/api/kategori` | Ya | Tambah/masukkannya ke grup kategori |
+| DELETE | `/api/kategori/:id` | Ya | Hapus kategori yang belum dipakai |
 | GET | `/api/transaksi` | Ya | Daftar transaksi milik pengguna |
 | GET | `/api/transaksi/:id` | Ya | Detail satu transaksi |
 | POST | `/api/transaksi` | Ya | Buat transaksi |
@@ -132,6 +134,14 @@ Mengembalikan kategori untuk form transaksi. Kategori khusus `__BATAS_TOTAL__` d
   { "id": 6, "nama": "Hiburan", "tipe": "keluar", "grup": "Urgent" }
 ]
 ```
+
+### `POST /api/kategori`
+
+Body: `{ "nama": "Kesehatan", "grup": "Harian" }` untuk kategori baru, atau `{ "kategori_id": 3, "grup": "Urgent" }` untuk memindahkan kategori yang sudah ada. `grup` wajib `Harian` atau `Urgent`; kategori `__BATAS_TOTAL__` ditolak.
+
+### `DELETE /api/kategori/:id`
+
+Menghapus kategori dari penyimpanan. Kategori `__BATAS_TOTAL__` ditolak (**400**). Jika kategori masih dipakai transaksi atau anggaran, respons **409** disertai jumlah pemakaian sehingga tidak ada data yang tersangkut. Kategori yang tidak dipakai dihapus dan respons **200** mengembalikan pesan serta data kategori yang dihapus.
 
 ---
 
