@@ -141,7 +141,7 @@ Body: `{ "nama": "Kesehatan", "grup": "Harian" }` untuk kategori baru, atau `{ "
 
 ### `DELETE /api/kategori/:id`
 
-Menghapus kategori dari penyimpanan. Kategori `__BATAS_TOTAL__` ditolak (**400**). Jika kategori masih dipakai transaksi atau anggaran, respons **409** disertai jumlah pemakaian sehingga tidak ada data yang tersangkut. Kategori yang tidak dipakai dihapus dan respons **200** mengembalikan pesan serta data kategori yang dihapus.
+Menghapus kategori dari penyimpanan tanpa memedulikan pemakaian. Kategori khusus `__BATAS_TOTAL__` tetap ditolak (**400**). Transaksi yang memakai kategori tersebut otomatis dipindahkan ke kategori `Lainnya` (atau `Lainnya (Umum)` bila nama kategori aslinya memang `Lainnya`) agar riwayat tetap tersimpan; anggaran lama yang terkait ikut dihapus. Respons **200** memuat pesan, data kategori yang dihapus, jumlah transaksi yang dipindahkan, dan jumlah anggaran yang dihapus.
 
 ---
 

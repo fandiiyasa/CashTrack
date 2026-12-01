@@ -21,6 +21,7 @@ export default function Beranda({ pengguna, onKeDashboard }) {
   const [memuat, setMemuat] = useState(true);
   const [menyimpan, setMenyimpan] = useState(false);
   const [menghapusId, setMenghapusId] = useState(null);
+  const [konfirmasiHapus, setKonfirmasiHapus] = useState(null);
   const inputBaruRef = useRef(null);
 
   useEffect(() => {
@@ -82,17 +83,18 @@ export default function Beranda({ pengguna, onKeDashboard }) {
     }
   }
 
-  async function hapusKategori(item) {
+  async function hapusKategori() {
+    if (!konfirmasiHapus) return;
+    const item = konfirmasiHapus;
     setPesan('');
     setSukses('');
-    if (!window.confirm(`Hapus kategori "${item.nama}"?`)) return;
-
     setMenghapusId(item.id);
     try {
       const hasil = await fetch(`${API_URL}/api/kategori/${item.id}`, {
         method: 'DELETE',
         credentials: 'include',
       }).then(bacaJson);
+      setKonfirmasiHapus(null);
       await muatKategori();
       setSukses(hasil.pesan);
     } catch (error) {
@@ -115,7 +117,11 @@ export default function Beranda({ pengguna, onKeDashboard }) {
               type="button"
               className="hapus-kategori"
               disabled={menghapusId === item.id}
-              onClick={() => hapusKategori(item)}
+              onClick={() => {
+                setPesan('');
+                setSukses('');
+                setKonfirmasiHapus(item);
+              }}
               aria-label={`Hapus kategori ${item.nama}`}
             >
               {menghapusId === item.id ? '...' : 'Hapus'}
@@ -237,6 +243,35 @@ export default function Beranda({ pengguna, onKeDashboard }) {
       {batasAda && (
         <div className="tombol-dashboard">
           <button type="button" onClick={onKeDashboard}>Lihat Dashboard</button>
+        </div>
+      )}
+
+      {konfirmasiHapus && (
+        <div className="modal-tutup" role="presentation" onClick={() => setKonfirmasiHapus(null)}>
+          <div
+            className="modal-konfirmasi"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="judul-konfirmasi"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <h3 id="judul-konfirmasi">Konfirmasi penghapusan</h3>
+            <p>
+              Hapus kategori <strong>{konfirmasiHapus.nama}</strong>? Transaksi yang
+              memakainya akan dipindahkan ke kategori <strong>Lainnya</strong>.
+            </p>
+            <div className="modal-aksi">
+              <button type="button" onClick={() => setKonfirmasiHapus(null)}>Batal</button>
+              <button
+                type="button"
+                className="modal-hapus"
+                disabled={menghapusId === konfirmasiHapus.id}
+                onClick={hapusKategori}
+              >
+                {menghapusId === konfirmasiHapus.id ? 'Menghapus...' : 'Hapus'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </section>

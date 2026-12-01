@@ -80,8 +80,8 @@ router.post('/', async (req, res) => {
   }
 });
 
-// DELETE /api/kategori/:id — hapus kategori yang tidak sedang dipakai.
-// Kategori batas total dan kategori yang masih dipakai transaksi/anggaran ditolak.
+// DELETE /api/kategori/:id — hapus kategori apa pun yang ditampilkan di Beranda.
+// Transaksi yang memakainya dipindahkan ke "Lainnya" agar riwayat tetap tersimpan.
 router.delete('/:id', async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id <= 0) {
@@ -92,7 +92,7 @@ router.delete('/:id', async (req, res) => {
   try {
     await klien.query('BEGIN');
 
-    // Kunci baris agar tidak ada transaksi baru yang memakai kategori saat pengecekan.
+    // Kunci baris agar tidak ada transaksi baru yang memakai kategori saat penghapusan.
     const cari = await klien.query(
       'SELECT id, nama, tipe, grup FROM kategori WHERE id = $1 FOR UPDATE',
       [id]
@@ -106,21 +106,34 @@ router.delete('/:id', async (req, res) => {
       return res.status(400).json({ pesan: 'Kategori batas total tidak boleh dihapus' });
     }
 
-    const [transaksi, anggaran] = await Promise.all([
-      klien.query('SELECT COUNT(*)::int AS jumlah FROM transaksi WHERE kategori_id = $1', [id]),
-      klien.query('SELECT COUNT(*)::int AS jumlah FROM anggaran WHERE kategori_id = $1', [id]),
-    ]);
-    const jumlahTransaksi = Number(transaksi.rows[0].jumlah);
-    const jumlahAnggaran = Number(anggaran.rows[0].jumlah);
+    const kategori = cari.rows[0];
 
-    if (jumlahTransaksi > 0 || jumlahAnggaran > 0) {
-      await klien.query('ROLLBACK');
-      return res.status(409).json({
-        pesan: `Kategori "${cari.rows[0].nama}" masih dipakai ${jumlahTransaksi} transaksi dan ${jumlahAnggaran} anggaran, sehingga tidak bisa dihapus`,
-        transaksi: jumlahTransaksi,
-        anggaran: jumlahAnggaran,
-      });
+    // Cari/buat kategori penampung agar transaksi lama tidak kehilangan kategori.
+    const namaPengganti =
+      kategori.nama.toLowerCase() === 'lainnya' ? 'Lainnya (Umum)' : 'Lainnya';
+    const cariPengganti = await klien.query(
+      `SELECT id FROM kategori
+       WHERE LOWER(nama) = LOWER($1) AND tipe IS NOT DISTINCT FROM $2 AND id <> $3
+       LIMIT 1`,
+      [namaPengganti, kategori.tipe, id]
+    );
+    let penggantiId;
+    if (cariPengganti.rowCount > 0) {
+      penggantiId = cariPengganti.rows[0].id;
+    } else {
+      const buat = await klien.query(
+        `INSERT INTO kategori (nama, tipe, grup) VALUES ($1, $2, NULL) RETURNING id`,
+        [namaPengganti, kategori.tipe]
+      );
+      penggantiId = buat.rows[0].id;
     }
+
+    const pindah = await klien.query(
+      'UPDATE transaksi SET kategori_id = $1 WHERE kategori_id = $2',
+      [penggantiId, id]
+    );
+    // Anggaran per kategori adalah fitur lama; barisnya ikut dibersihkan.
+    const hapusAnggaran = await klien.query('DELETE FROM anggaran WHERE kategori_id = $1', [id]);
 
     const hapus = await klien.query(
       'DELETE FROM kategori WHERE id = $1 RETURNING id, nama, tipe, grup',
@@ -128,8 +141,10 @@ router.delete('/:id', async (req, res) => {
     );
     await klien.query('COMMIT');
     res.json({
-      pesan: `Kategori "${hapus.rows[0].nama}" berhasil dihapus`,
+      pesan: `Kategori "${hapus.rows[0].nama}" dihapus. ${pindah.rowCount} transaksi dipindahkan ke "${namaPengganti}".`,
       kategori: hapus.rows[0],
+      transaksiDipindahkan: pindah.rowCount,
+      anggaranDihapus: hapusAnggaran.rowCount,
     });
   } catch (error) {
     await klien.query('ROLLBACK').catch(() => {});

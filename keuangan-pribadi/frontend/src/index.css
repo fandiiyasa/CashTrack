@@ -517,6 +517,65 @@ button.danger {
   flex-shrink: 0;
 }
 
+.modal-tutup {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgb(17 17 17 / 45%);
+}
+
+.modal-konfirmasi {
+  width: min(100%, 360px);
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 18%);
+}
+
+.modal-konfirmasi h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.modal-konfirmasi p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.modal-aksi {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.modal-aksi button {
+  flex: 1;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.modal-aksi .modal-hapus {
+  border-color: var(--red);
+  background: var(--red);
+  color: var(--white);
+}
+
+.modal-aksi button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .tombol-dashboard {
   display: flex;
   margin-top: 16px;
