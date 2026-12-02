@@ -115,11 +115,11 @@ export default function BatasTotal({ bulan, onBatas, onSimpan }) {
                 className="progress-bar"
                 style={{
                   width: `${Math.min(100, (data.pengeluaran / data.batas) * 100)}%`,
-                  background: data.terlampaui ? 'var(--red)' : 'var(--ink)',
+                  background: data.terlampaui ? 'var(--bar-kuning-bahaya)' : 'var(--bar-kuning)',
                 }}
               />
             </div>
-            <p style={{ margin: '6px 0 0', fontSize: 11, color: 'var(--gray2)' }}>
+            <p style={{ margin: '6px 0 0', fontSize: 11, color: 'var(--teks-kuning-lembut)' }}>
               Terpakai {Math.round((data.pengeluaran / data.batas) * 100)}%
             </p>
           </div>
