@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import Header from './components/Header.jsx';
-import ikonNavigasi from './assets/navigasi.jpg';
 import Beranda from './pages/Beranda.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Login from './pages/Login.jsx';
@@ -75,14 +74,14 @@ export default function App() {
 
   if (memuat) {
     return (
-      <div className="app">
+      <div className="app app-auth">
         <p>Memuat aplikasi...</p>
       </div>
     );
   }
 
   return (
-    <div className="app">
+    <div className={`app${pengguna ? '' : ' app-auth'}`}>
       {pengguna && (
         <Header
           judul="CashTrack"
@@ -99,7 +98,6 @@ export default function App() {
                 className={halaman === 'beranda' ? 'aktif' : ''}
                 onClick={() => setHalaman('beranda')}
               >
-                <img src={ikonNavigasi} alt="" aria-hidden="true" />
                 Beranda
               </button>
               <button
@@ -107,7 +105,6 @@ export default function App() {
                 className={halaman === 'dashboard' ? 'aktif' : ''}
                 onClick={() => setHalaman('dashboard')}
               >
-                <img src={ikonNavigasi} alt="" aria-hidden="true" />
                 Dashboard
               </button>
               <button
@@ -115,7 +112,6 @@ export default function App() {
                 className={halaman === 'transaksi' ? 'aktif' : ''}
                 onClick={() => setHalaman('transaksi')}
               >
-                <img src={ikonNavigasi} alt="" aria-hidden="true" />
                 Transaksi
               </button>
             </nav>

@@ -246,14 +246,6 @@ main > *,
   padding: 10px 12px;
 }
 
-.nav button img {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-  object-fit: contain;
-  border-radius: 3px;
-}
-
 .nav button.aktif {
   border-color: var(--ink);
   font-weight: 700;
@@ -1394,4 +1386,12 @@ button.danger {
     padding: 10px 8px;
     font-size: 11px;
   }
+}
+
+/* Login/register tetap sempit dan di tengah, termasuk saat mode desktop/landscape. */
+:root[data-tampilan='desktop'] .app.app-auth,
+:root[data-tampilan='mobile'] .app.app-auth,
+.app.app-auth {
+  max-width: 440px;
+  margin: 0 auto;
 }
