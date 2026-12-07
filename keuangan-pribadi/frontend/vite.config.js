@@ -6,6 +6,8 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: 5173,
+    // Izinkan akses dari host manapun (termasuk preview VS Code / mobile).
+    allowedHosts: true,
     proxy: {
       '/api': {
         // Di Docker, PROXY_TARGET diarahkan ke service backend.

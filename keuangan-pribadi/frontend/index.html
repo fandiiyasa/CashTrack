@@ -3,7 +3,30 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sistem Pengelolaan Keuangan Pribadi</title>
+    <meta name="theme-color" content="#E5E5E3" />
+    <title>CashTrack · Keuangan Pribadi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      // Terapkan tema & tata letak tersimpan sebelum React dirender (hindari kedip).
+      try {
+        var p = JSON.parse(localStorage.getItem('cashtrack-pengaturan') || '{}');
+        var sistemGelap = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.tema =
+          p.tema === 'gelap' || (p.tema === 'sistem' && sistemGelap) ? 'gelap' : 'terang';
+        document.documentElement.dataset.tataLetak = p.tataLetak === 'desktop' ? 'desktop' : 'mobile';
+      } catch (e) {
+        document.documentElement.dataset.tema = 'terang';
+        document.documentElement.dataset.tataLetak = 'mobile';
+      }
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
   <body>
     <div id="root"></div>

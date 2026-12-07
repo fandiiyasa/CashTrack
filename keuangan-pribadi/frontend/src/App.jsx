@@ -9,6 +9,8 @@ import Transaksi from './pages/Transaksi.jsx';
 
 const API_URL = '';
 const HALAMAN_VALID = ['beranda', 'dashboard', 'transaksi', 'pengaturan'];
+const KUNCI_PENGATURAN = 'cashtrack-pengaturan';
+const TEMA_VALID = ['terang', 'gelap', 'sistem'];
 
 // Halaman disimpan di hash URL agar refresh dan tombol back tetap konsisten.
 function halamanDariHash() {
@@ -16,24 +18,63 @@ function halamanDariHash() {
   return HALAMAN_VALID.includes(nama) ? nama : 'beranda';
 }
 
-// Baca preferensi yang tersimpan, dengan nilai bawah aman jika localStorage gagal.
-function bacaPreferensi(kunci, nilaiAwal, pilihan) {
+// Baca preferensi tampilan; tetap membaca kunci lama agar tidak reset.
+function bacaPengaturan() {
   try {
-    const nilai = localStorage.getItem(kunci);
-    return pilihan.includes(nilai) ? nilai : nilaiAwal;
-  } catch {
-    return nilaiAwal;
+    const simpan = JSON.parse(localStorage.getItem(KUNCI_PENGATURAN) || '{}');
+    const temaLama = localStorage.getItem('cashtrack-tema');
+    const tampilanLama = localStorage.getItem('cashtrack-tampilan');
+    const tema = TEMA_VALID.includes(simpan.tema)
+      ? simpan.tema
+      : TEMA_VALID.includes(temaLama)
+        ? temaLama
+        : 'terang';
+    return {
+      tema,
+      tataLetak:
+        simpan.tataLetak === 'desktop' || tampilanLama === 'desktop' ? 'desktop' : 'mobile',
+      pengingat: simpan.pengingat !== false,
+    };
+  } catch (error) {
+    return { tema: 'terang', tataLetak: 'mobile', pengingat: true };
   }
 }
 
-// App menyimpan status login, halaman, tema, dan mode tampilan.
+// App menyimpan status login dan halaman yang sedang dibuka.
 export default function App() {
   const [pengguna, setPengguna] = useState(null);
   const [halaman, setHalaman] = useState(halamanDariHash);
   const [modeAuth, setModeAuth] = useState('login');
   const [memuat, setMemuat] = useState(true);
-  const [tema, setTema] = useState(() => bacaPreferensi('cashtrack-tema', 'terang', ['terang', 'gelap']));
-  const [tampilan, setTampilan] = useState(() => bacaPreferensi('cashtrack-tampilan', 'mobile', ['mobile', 'desktop']));
+  const [pengaturan, setPengaturan] = useState(bacaPengaturan);
+  const [jumlahNotif, setJumlahNotif] = useState(0);
+  const [mintaTambah, setMintaTambah] = useState(false);
+
+  // Terapkan tema (termasuk mode "sistem") & tata letak ke <html>.
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const terapkanTema = () => {
+      const gelap = pengaturan.tema === 'gelap' || (pengaturan.tema === 'sistem' && media.matches);
+      document.documentElement.dataset.tema = gelap ? 'gelap' : 'terang';
+    };
+    terapkanTema();
+    if (pengaturan.tema !== 'sistem') return undefined;
+    media.addEventListener('change', terapkanTema);
+    return () => media.removeEventListener('change', terapkanTema);
+  }, [pengaturan.tema]);
+
+  useEffect(() => {
+    document.documentElement.dataset.tataLetak = pengaturan.tataLetak;
+    // Alias lama agar preferensi dari versi sebelumnya tetap kompatibel.
+    document.documentElement.dataset.tampilan = pengaturan.tataLetak;
+    try {
+      localStorage.setItem(KUNCI_PENGATURAN, JSON.stringify(pengaturan));
+      localStorage.setItem('cashtrack-tema', pengaturan.tema);
+      localStorage.setItem('cashtrack-tampilan', pengaturan.tataLetak);
+    } catch {
+      // Abaikan jika penyimpanan lokal tidak tersedia.
+    }
+  }, [pengaturan]);
 
   // Pulihkan sesi dari cookie saat halaman dibuka (termasuk tab/mobile baru).
   useEffect(() => {
@@ -46,18 +87,6 @@ export default function App() {
       .catch(() => setPengguna(null))
       .finally(() => setMemuat(false));
   }, []);
-
-  // Simpan preferensi tampilan ke localStorage dan terapkan ke elemen root.
-  useEffect(() => {
-    document.documentElement.dataset.tema = tema;
-    document.documentElement.dataset.tampilan = tampilan;
-    try {
-      localStorage.setItem('cashtrack-tema', tema);
-      localStorage.setItem('cashtrack-tampilan', tampilan);
-    } catch {
-      // Abaikan jika penyimpanan lokal tidak tersedia.
-    }
-  }, [tema, tampilan]);
 
   // Sinkronkan state halaman dengan hash, termasuk tombol back/forward browser.
   useEffect(() => {
@@ -79,6 +108,16 @@ export default function App() {
     setModeAuth('login');
   }
 
+  function ubahPengaturan(patch) {
+    setPengaturan((lama) => ({ ...lama, ...patch }));
+  }
+
+  // Buka formulir transaksi baru langsung dari tombol di dashboard.
+  function bukaTambahTransaksi() {
+    setMintaTambah(true);
+    bukaHalaman('transaksi');
+  }
+
   async function keluar() {
     try {
       await fetch(`${API_URL}/api/auth/logout`, {
@@ -87,6 +126,8 @@ export default function App() {
       });
     } finally {
       setPengguna(null);
+      setJumlahNotif(0);
+      setMintaTambah(false);
       bukaHalaman('beranda');
       setModeAuth('login');
     }
@@ -105,51 +146,74 @@ export default function App() {
       {pengguna && (
         <Header
           judul="CashTrack"
+          judulDesktop={halaman === 'pengaturan' ? 'Pengaturan' : undefined}
           pengguna={pengguna}
-          onBukaPengaturan={() => bukaHalaman('pengaturan')}
+          onLogout={keluar}
+          jumlahNotif={jumlahNotif}
+          onCari={() => bukaHalaman('transaksi')}
+          onNotif={() => bukaHalaman('dashboard')}
+          onProfil={() => bukaHalaman('pengaturan')}
         />
+      )}
+      {pengguna && (
+        <nav className="nav" aria-label="Navigasi utama">
+          <button
+            type="button"
+            className={halaman === 'beranda' ? 'aktif' : ''}
+            onClick={() => bukaHalaman('beranda')}
+          >
+            Beranda
+          </button>
+          <button
+            type="button"
+            className={halaman === 'dashboard' ? 'aktif' : ''}
+            onClick={() => bukaHalaman('dashboard')}
+          >
+            Dashboard
+          </button>
+          <button
+            type="button"
+            className={halaman === 'transaksi' ? 'aktif' : ''}
+            onClick={() => bukaHalaman('transaksi')}
+          >
+            Transaksi
+          </button>
+          <button
+            type="button"
+            className={`nav-atur ${halaman === 'pengaturan' ? 'aktif' : ''}`}
+            onClick={() => bukaHalaman('pengaturan')}
+          >
+            Atur
+          </button>
+        </nav>
       )}
       <main>
         {pengguna ? (
           <>
-            <nav className="nav">
-              <button
-                type="button"
-                className={halaman === 'beranda' ? 'aktif' : ''}
-                onClick={() => bukaHalaman('beranda')}
-              >
-                Beranda
-              </button>
-              <button
-                type="button"
-                className={halaman === 'dashboard' ? 'aktif' : ''}
-                onClick={() => bukaHalaman('dashboard')}
-              >
-                Dashboard
-              </button>
-              <button
-                type="button"
-                className={halaman === 'transaksi' ? 'aktif' : ''}
-                onClick={() => bukaHalaman('transaksi')}
-              >
-                Transaksi
-              </button>
-            </nav>
-            {halaman === 'pengaturan' ? (
+            {halaman === 'transaksi' ? (
+              <Transaksi
+                bukaFormAwal={mintaTambah}
+                onFormDibuka={() => setMintaTambah(false)}
+              />
+            ) : halaman === 'beranda' ? (
+              <Beranda
+                pengguna={pengguna}
+                onKeDashboard={() => bukaHalaman('dashboard')}
+                onKeTransaksi={() => bukaHalaman('transaksi')}
+              />
+            ) : halaman === 'pengaturan' ? (
               <Pengaturan
                 pengguna={pengguna}
-                tema={tema}
-                onUbahTema={setTema}
-                tampilan={tampilan}
-                onUbahTampilan={setTampilan}
+                pengaturan={pengaturan}
+                onUbah={ubahPengaturan}
                 onLogout={keluar}
               />
-            ) : halaman === 'transaksi' ? (
-              <Transaksi />
-            ) : halaman === 'beranda' ? (
-              <Beranda pengguna={pengguna} onKeDashboard={() => bukaHalaman('dashboard')} />
             ) : (
-              <Dashboard />
+              <Dashboard
+                onKeTransaksi={() => bukaHalaman('transaksi')}
+                onTambah={bukaTambahTransaksi}
+                onAlert={setJumlahNotif}
+              />
             )}
           </>
         ) : modeAuth === 'register' ? (

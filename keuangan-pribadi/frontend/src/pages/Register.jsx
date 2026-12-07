@@ -47,74 +47,98 @@ export default function Register({ onLogin, onSwitchToLogin }) {
   }
 
   return (
-    <section className="card">
-      <button type="button" className="ghost" onClick={onSwitchToLogin} style={{ alignSelf: 'flex-start', padding: 0, marginBottom: 8 }}>
-        ←
-      </button>
-      <h2 style={{ margin: '0 0 4px' }}>Daftar Akun</h2>
-      <p style={{ margin: '0 0 16px' }}>Buat akun untuk mulai mencatat.</p>
-      <form className="form" onSubmit={tanganiSubmit}>
-        <label>
-          Nama
-          <input
-            type="text"
-            value={nama}
-            onChange={(event) => setNama(event.target.value)}
-            placeholder="Nama lengkap"
-            required
-          />
-        </label>
-        <label>
-          Email
-          <input
-            type="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            placeholder="nama@example.com"
-            required
-          />
-        </label>
-        <label>
-          Password
-          <input
-            type="password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            placeholder="Minimal 6 karakter"
-            required
-          />
-        </label>
-        <label>
-          Konfirmasi Password
-          <input
-            type="password"
-            value={konfirmasi}
-            onChange={(event) => setKonfirmasi(event.target.value)}
-            placeholder="Ulangi password"
-            required
-          />
-        </label>
-        <p style={{ margin: 0, fontSize: 11, color: 'var(--gray)' }}>Password minimal 6 karakter</p>
-        <button type="submit" disabled={memuat}>
-          {memuat ? 'Memproses...' : 'Daftar'}
-        </button>
-      </form>
-      {pesan && <p className="pesan">{pesan}</p>}
-      <p className="tautan-auth" style={{ textAlign: 'center' }}>
-        Sudah punya akun?{' '}
-        <button type="button" className="tautan" onClick={onSwitchToLogin}>
-          Login
-        </button>
-      </p>
-      <div className="card-soft" style={{ padding: 16, borderRadius: 'var(--radius-md)', marginTop: 16 }}>
-        <p style={{ margin: '0 0 8px', fontSize: 12, fontWeight: 700 }}>Kenapa CashTrack?</p>
-        <p style={{ margin: '2px 0', fontSize: 12 }}>✓  Catat transaksi harian</p>
-        <p style={{ margin: '2px 0', fontSize: 12 }}>✓  Atur batas total bulanan</p>
-        <p style={{ margin: '2px 0', fontSize: 12 }}>✓  Unduh laporan PDF</p>
+    <section className="auth-shell">
+      <div className="auth-hero">
+        <div className="auth-brand">
+          <span className="auth-logo">C</span>
+          <span>CashTrack</span>
+        </div>
+        <h1>Daftar sekali, catat tiap hari.</h1>
+        <p>Gratis, tanpa iklan, dan datamu tetap milikmu.</p>
+        <ul className="auth-fitur">
+          <li>Catat pemasukan &amp; pengeluaran</li>
+          <li>Atur batas anggaran bulanan</li>
+          <li>Laporan PDF siap diunduh</li>
+        </ul>
+        <div className="auth-chips">
+          <span className="chip chip-white">Gratis selamanya</span>
+        </div>
+        <p className="auth-copyright">© 2026 CashTrack · Keuangan Pribadi</p>
       </div>
-      <p className="tautan-auth" style={{ textAlign: 'center', marginTop: 16 }}>
-        © 2026 CashTrack · Keuangan Pribadi
-      </p>
+
+      <div className="auth-sheet">
+        <span className="auth-badge">Daftar</span>
+        <h2>Buat akun</h2>
+        <p className="auth-sub">Isi data di bawah untuk mulai mencatat.</p>
+
+        <form className="form" onSubmit={tanganiSubmit}>
+          <label>
+            Nama lengkap
+            <input
+              type="text"
+              value={nama}
+              onChange={(event) => setNama(event.target.value)}
+              placeholder="Nama lengkap"
+              required
+            />
+          </label>
+          <label>
+            Email
+            <input
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="nama@example.com"
+              required
+            />
+          </label>
+          <label>
+            Kata sandi
+            <input
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              placeholder="Minimal 6 karakter"
+              required
+            />
+          </label>
+          <label>
+            Konfirmasi kata sandi
+            <input
+              type="password"
+              value={konfirmasi}
+              onChange={(event) => setKonfirmasi(event.target.value)}
+              placeholder="Ulangi password"
+              required
+            />
+          </label>
+          <p style={{ margin: 0, fontSize: 10, color: 'var(--gray)' }}>Password minimal 6 karakter</p>
+          <button type="submit" disabled={memuat}>
+            {memuat ? 'Memproses...' : 'Buat akun →'}
+          </button>
+          <p className="auth-syarat">
+            Dengan mendaftar, kamu menyetujui Syarat Layanan dan Kebijakan Privasi CashTrack.
+          </p>
+        </form>
+
+        {pesan && <p className="pesan" style={{ marginTop: 12 }}>{pesan}</p>}
+
+        <div className="card card-soft kenapa-card" style={{ padding: 16, borderRadius: 16, marginTop: 16 }}>
+          <p style={{ margin: '0 0 6px', fontSize: 11, fontWeight: 700, color: 'var(--green-dark)' }}>
+            Kenapa CashTrack?
+          </p>
+          <p style={{ margin: '2px 0', fontSize: 11, color: 'var(--gray2)' }}>✓ Catat transaksi harian</p>
+          <p style={{ margin: '2px 0', fontSize: 11, color: 'var(--gray2)' }}>✓ Atur batas total bulanan</p>
+          <p style={{ margin: '2px 0', fontSize: 11, color: 'var(--gray2)' }}>✓ Unduh laporan PDF</p>
+        </div>
+
+        <p className="auth-foot">
+          Sudah punya akun?{' '}
+          <button type="button" className="tautan" onClick={onSwitchToLogin}>
+            Masuk
+          </button>
+        </p>
+      </div>
     </section>
   );
 }

@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
-import BatasTotal from '../components/BatasTotal.jsx';
+import { warnaIkon } from '../utils/warnaKategori.js';
+import { unduhLaporanPdf } from '../utils/unduhLaporan.js';
+import { ymd, labelTanggalRelatif } from '../utils/tanggal.js';
 
 const API_URL = '';
 const GRUP = ['Harian', 'Urgent'];
+const rupiah = (nilai) => `Rp ${Number(nilai || 0).toLocaleString('id-ID')}`;
 
 async function bacaJson(respons) {
   const isi = await respons.json().catch(() => ({}));
@@ -10,17 +13,30 @@ async function bacaJson(respons) {
   return isi;
 }
 
-export default function Beranda({ pengguna, onKeDashboard }) {
+function labelSaldo() {
+  const d = new Date();
+  const bulan = d.toLocaleDateString('id-ID', { month: 'short' }).toUpperCase();
+  return `SALDO ${bulan} ${d.getFullYear()}`;
+}
+
+export default function Beranda({ pengguna, onKeDashboard, onKeTransaksi }) {
   const [grup, setGrup] = useState('Harian');
   const [namaKategori, setNamaKategori] = useState('');
   const [daftarKategori, setDaftarKategori] = useState([]);
-  const [batas, setBatas] = useState(null);
+  const [ringkasan, setRingkasan] = useState(null);
+  const [semuaTransaksi, setSemuaTransaksi] = useState([]);
   const [pesan, setPesan] = useState('');
   const [sukses, setSukses] = useState('');
   const [memuat, setMemuat] = useState(true);
   const [menyimpan, setMenyimpan] = useState(false);
   const [menghapusId, setMenghapusId] = useState(null);
   const [konfirmasiHapus, setKonfirmasiHapus] = useState(null);
+  const [mengunduh, setMengunduh] = useState(false);
+
+  const bulanBerjalan = (() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  })();
 
   async function muatKategori() {
     const data = await fetch(`${API_URL}/api/kategori`, {
@@ -33,19 +49,24 @@ export default function Beranda({ pengguna, onKeDashboard }) {
     muatKategori()
       .catch((error) => setPesan(error.message))
       .finally(() => setMemuat(false));
+
+    fetch(`${API_URL}/api/dashboard?bulan=${bulanBerjalan}`, { credentials: 'include', cache: 'no-store' })
+      .then(bacaJson)
+      .then(setRingkasan)
+      .catch(() => setRingkasan(null));
+    fetch(`${API_URL}/api/transaksi`, { credentials: 'include', cache: 'no-store' })
+      .then(bacaJson)
+      .then((data) => setSemuaTransaksi(Array.isArray(data) ? data : []))
+      .catch(() => setSemuaTransaksi([]));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const kategoriKeluar = daftarKategori.filter((item) => item.tipe === 'keluar');
   const kategoriTanpaGrup = daftarKategori.filter((item) => !item.grup);
 
-  async function simpanKategori(event) {
-    event.preventDefault();
-    setPesan('');
-    setSukses('');
-
-    const bersih = namaKategori.trim();
-    if (!bersih) {
+  async function kirimKategori(nama, grupTujuan, pesanSukses) {
+    const namaBaru = nama.trim();
+    if (!namaBaru) {
       setPesan('Nama kategori wajib diisi');
       return;
     }
@@ -56,17 +77,32 @@ export default function Beranda({ pengguna, onKeDashboard }) {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nama: bersih, grup }),
+        body: JSON.stringify({ nama: namaBaru, grup: grupTujuan }),
       }).then(bacaJson);
 
       setNamaKategori('');
       await muatKategori();
-      setSukses(`Kategori "${hasil.nama}" dimasukkan ke grup ${grup}.`);
+      setSukses(pesanSukses(hasil.nama));
     } catch (error) {
       setPesan(error.message);
     } finally {
       setMenyimpan(false);
     }
+  }
+
+  async function simpanKategori(event) {
+    event.preventDefault();
+    setPesan('');
+    setSukses('');
+    await kirimKategori(namaKategori, grup, (nama) => `Kategori "${nama}" dimasukkan ke grup ${grup}.`);
+  }
+
+  // Form cepat desktop: cukup nama kategori, otomatis masuk grup Harian.
+  async function tambahKategoriCepat(event) {
+    event.preventDefault();
+    setPesan('');
+    setSukses('');
+    await kirimKategori(namaKategori, 'Harian', (nama) => `Kategori "${nama}" ditambahkan ke grup Harian.`);
   }
 
   async function hapusKategori() {
@@ -81,9 +117,6 @@ export default function Beranda({ pengguna, onKeDashboard }) {
         credentials: 'include',
       }).then(bacaJson);
       setKonfirmasiHapus(null);
-      if (namaKategori.trim().toLowerCase() === item.nama.toLowerCase()) {
-        setNamaKategori('');
-      }
       await muatKategori();
       setSukses(hasil.pesan);
     } catch (error) {
@@ -93,15 +126,18 @@ export default function Beranda({ pengguna, onKeDashboard }) {
     }
   }
 
-  function daftarItem(isi) {
+  function daftarItem(isi, denganGrup) {
     if (isi.length === 0) {
-      return <p style={{ fontSize: 12, color: 'var(--gray)' }}>Belum ada kategori.</p>;
+      return <p className="kartu-kosong">Belum ada kategori.</p>;
     }
     return (
       <ul>
         {isi.map((item) => (
           <li key={item.id} className="baris-kategori">
-            <span>{item.nama}</span>
+            <span>
+              {item.nama}
+              {denganGrup && item.grup ? <em className="tag-grup"> · {item.grup}</em> : null}
+            </span>
             <button
               type="button"
               className="hapus-kategori"
@@ -121,101 +157,271 @@ export default function Beranda({ pengguna, onKeDashboard }) {
     );
   }
 
-  const batasAda = batas?.batas !== null && batas?.batas !== undefined;
+  async function unduh() {
+    setPesan('');
+    setMengunduh(true);
+    try {
+      await unduhLaporanPdf(bulanBerjalan);
+    } catch (error) {
+      setPesan(error.message);
+    } finally {
+      setMengunduh(false);
+    }
+  }
+
+  const totalMasuk = Number(ringkasan?.total_masuk || 0);
+  const totalKeluar = Number(ringkasan?.total_keluar || 0);
+  const saldo = Number(ringkasan?.saldo || 0);
+  const batas = ringkasan?.batas_total?.batas ?? null;
+  const persenBatas = batas ? Math.round((totalKeluar / batas) * 100) : 0;
+
+  const hariIni = ymd(new Date());
+  const transaksiHariIni = semuaTransaksi.filter((item) => item.tanggal === hariIni);
+  const totalHariIni = transaksiHariIni.reduce((sum, item) => sum + Number(item.nominal), 0);
+  const transaksiTerbaru = semuaTransaksi.slice(0, 4);
 
   return (
-    <section className="halaman">
-      <div>
-        <h2>Halo, {pengguna.nama}</h2>
-        <p>Tentukan batas total pengeluaran bulan ini, lalu kelompokkan kategori pengeluaran ke Harian atau Urgent.</p>
-      </div>
+    <section className="halaman halaman-beranda">
+      <div className="beranda-mobile">
+        <section className="hero-saldo">
+          <div className="hero-top">
+            <span className="chip chip-dark">{labelSaldo()}</span>
+            <span className="chip chip-white">{pengguna.nama?.split(' ')[0] || 'Kamu'}</span>
+          </div>
+          <p className="hero-label">Total saldo</p>
+          <p className="hero-amount">{ringkasan ? rupiah(saldo) : '—'}</p>
+          <div className="hero-mini">
+            <div>
+              <span>Pemasukan</span>
+              <strong>{ringkasan ? rupiah(totalMasuk) : '—'}</strong>
+            </div>
+            <div>
+              <span>Pengeluaran</span>
+              <strong>{ringkasan ? rupiah(totalKeluar) : '—'}</strong>
+            </div>
+          </div>
+        </section>
 
-      <BatasTotal onBatas={setBatas} />
+        <div className="card">
+          <h3>Tambah kategori</h3>
+          <p>Ketik nama kategori, lalu pilih grupnya.</p>
 
-      <div className="card">
-        <h3>Kelompok Kategori Pengeluaran</h3>
-        <p>Ketik nama kategori, lalu pilih grupnya.</p>
+          <div className="pilih-grup">
+            {GRUP.map((item) => (
+              <button
+                type="button"
+                key={item}
+                className={grup === item ? 'grup-aktif' : ''}
+                onClick={() => {
+                  setGrup(item);
+                  setPesan('');
+                  setSukses('');
+                }}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
 
-        <div className="pilih-grup">
-          {GRUP.map((item) => (
-            <button
-              type="button"
-              key={item}
-              className={grup === item ? 'grup-aktif' : ''}
-              onClick={() => {
-                setGrup(item);
-                setPesan('');
-                setSukses('');
-              }}
-            >
-              {item}
+          <form className="form" onSubmit={simpanKategori}>
+            <label>
+              Nama kategori untuk grup {grup}
+              <input
+                type="text"
+                value={namaKategori}
+                onChange={(event) => setNamaKategori(event.target.value)}
+                placeholder="Mis. Kesehatan"
+                maxLength={50}
+                autoComplete="off"
+                required
+              />
+            </label>
+
+            <button type="submit" disabled={menyimpan}>
+              {menyimpan ? 'Menyimpan...' : 'Simpan Kategori'}
             </button>
-          ))}
+          </form>
+
+          {pesan && <p className="pesan">{pesan}</p>}
+          {sukses && <p className="status-aman">{sukses}</p>}
+
+          {memuat ? (
+            <p>Memuat kategori...</p>
+          ) : (
+            <div className="grup-kategori">
+              {GRUP.map((namaGrup) => {
+                const isi = kategoriKeluar.filter((item) => item.grup === namaGrup);
+                return (
+                  <div className="kartu-grup" key={namaGrup}>
+                    <h4>{namaGrup}</h4>
+                    {daftarItem(isi)}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {kategoriTanpaGrup.length > 0 && (
+            <div className="kartu-grup kartu-tanpa-grup">
+              <h4>Belum dikelompokkan</h4>
+              {daftarItem(kategoriTanpaGrup)}
+            </div>
+          )}
         </div>
 
-        <form className="form" onSubmit={simpanKategori}>
-          <label>
-            Nama kategori untuk grup {grup}
-            <input
-              type="text"
-              value={namaKategori}
-              onChange={(event) => setNamaKategori(event.target.value)}
-              placeholder="Mis. Kesehatan"
-              maxLength={50}
-              autoComplete="off"
-              required
-            />
-          </label>
-
-          <button type="submit" disabled={menyimpan}>
-            {menyimpan ? 'Menyimpan...' : 'Simpan Kategori'}
-          </button>
-        </form>
-
-        {pesan && <p className="pesan">{pesan}</p>}
-        {sukses && <p className="status-aman">{sukses}</p>}
-
-        {memuat ? (
-          <p>Memuat kategori...</p>
-        ) : (
-          <div className="grup-kategori">
-            {GRUP.map((namaGrup) => {
-              const isi = kategoriKeluar.filter((item) => item.grup === namaGrup);
-              return (
-                <div className="kartu-grup" key={namaGrup}>
-                  <h4>{namaGrup}</h4>
-                  {daftarItem(isi)}
-                </div>
-              );
-            })}
-          </div>
-        )}
-
-        {kategoriTanpaGrup.length > 0 && (
-          <div className="kartu-grup kartu-tanpa-grup">
-            <h4>Belum dikelompokkan</h4>
-            {daftarItem(kategoriTanpaGrup)}
-          </div>
-        )}
-
-        <button
-          type="button"
-          className="fab"
-          style={{ marginTop: 12, background: 'var(--white)', color: 'var(--ink)', border: '1px dashed var(--border)' }}
-          onClick={() => {
-            setKategoriId('__baru__');
-            setKategoriBaru('');
-          }}
-        >
-          + Tambah Kategori
-        </button>
+        <div className="tombol-dashboard">
+          <button type="button" onClick={onKeDashboard}>Lihat dashboard →</button>
+        </div>
       </div>
 
-      {batasAda && (
-        <div className="tombol-dashboard">
-          <button type="button" onClick={onKeDashboard}>Lihat Dashboard</button>
+      <div className="beranda-desktop">
+        <div className="beranda-kiri">
+          <section className="hero-saldo hero-desk">
+            <span className="hero-bintang" aria-hidden="true" />
+            <div className="hero-top">
+              <span className="chip chip-dark">★ {labelSaldo()}</span>
+              {onKeDashboard && (
+                <button type="button" className="hero-panah" onClick={onKeDashboard} aria-label="Buka dashboard">
+                  ↗
+                </button>
+              )}
+            </div>
+            <p className="hero-label">Total saldo</p>
+            <p className="hero-amount">{ringkasan ? rupiah(saldo) : '—'}</p>
+            {batas ? (
+              <span className="chip chip-white hero-chip-batas">
+                +{persenBatas}% terpakai dari batas
+              </span>
+            ) : null}
+            <div className="hero-mini">
+              <div>
+                <span>Pemasukan</span>
+                <strong>{ringkasan ? rupiah(totalMasuk) : '—'}</strong>
+                <small>bulan ini</small>
+              </div>
+              <div>
+                <span>Pengeluaran</span>
+                <strong>{ringkasan ? rupiah(totalKeluar) : '—'}</strong>
+                <small>bulan ini</small>
+              </div>
+            </div>
+          </section>
+
+          <div className="card kartu-trx-desk">
+            <div className="desk-kepala">
+              <h3>Transaksi terbaru</h3>
+              <button type="button" className="tautan" onClick={onKeTransaksi}>Lihat semua</button>
+            </div>
+            {transaksiTerbaru.length === 0 ? (
+              <p className="kartu-kosong">Belum ada transaksi.</p>
+            ) : (
+              <ul className="daftar-transaksi-desk">
+                {transaksiTerbaru.map((item) => {
+                  const warna = warnaIkon(item.kategori_nama);
+                  return (
+                    <li key={item.id}>
+                      <span className="ikon-kategori" style={{ background: warna.bg, color: warna.fg }} aria-hidden="true">
+                        {(item.kategori_nama || '?').charAt(0).toUpperCase()}
+                      </span>
+                      <div className="info-transaksi">
+                        <strong>{item.kategori_nama}</strong>
+                        <span>{item.catatan || (item.tipe === 'masuk' ? 'Pemasukan' : 'Pengeluaran')} · {labelTanggalRelatif(item.tanggal)}</span>
+                      </div>
+                      <span className={`nominal ${item.tipe === 'masuk' ? 'masuk' : 'keluar'}`}>
+                        {item.tipe === 'masuk' ? '+' : '-'} {rupiah(item.nominal)}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            {onKeDashboard && (
+              <button type="button" className="tombol-lebar" onClick={onKeDashboard}>
+                Lihat dashboard →
+              </button>
+            )}
+          </div>
         </div>
-      )}
+
+        <div className="beranda-kanan">
+          <div className="card kartu-kategori-desk">
+            <div className="desk-kepala">
+              <h3>Tambah kategori</h3>
+            </div>
+            <p className="sub-kartu">Catat pengeluaran lebih cepat</p>
+            <form className="form form-kategori-cepat" onSubmit={tambahKategoriCepat}>
+              <input
+                type="text"
+                value={namaKategori}
+                onChange={(event) => setNamaKategori(event.target.value)}
+                placeholder="cth. Kopi & jajan"
+                maxLength={50}
+                autoComplete="off"
+              />
+              <button type="submit" className="lime" disabled={menyimpan}>
+                {menyimpan ? 'Menyimpan...' : '+ Tambah kategori'}
+              </button>
+            </form>
+            {pesan && <p className="pesan">{pesan}</p>}
+            {sukses && <p className="status-aman">{sukses}</p>}
+            <div className="pengaturan-garis" />
+            <p className="label-kecil">Kategori pengeluaran</p>
+            <div className="daftar-kategori-desk">
+              {memuat ? (
+                <p className="kartu-kosong">Memuat kategori...</p>
+              ) : kategoriKeluar.length === 0 ? (
+                <p className="kartu-kosong">Belum ada kategori.</p>
+              ) : (
+                daftarItem(kategoriKeluar, true)
+              )}
+            </div>
+            <div className="pengaturan-garis" />
+            <p className="label-kecil">Hari ini</p>
+            <p className="kategori-hari">
+              <strong>{transaksiHariIni.length} transaksi</strong> · {rupiah(totalHariIni)}
+            </p>
+            {onKeDashboard && (
+              <button type="button" className="tautan" onClick={onKeDashboard}>Buka dashboard →</button>
+            )}
+          </div>
+
+          <div className="card kartu-ringkas-desk">
+            <div className="desk-kepala">
+              <h3>Ringkasan cepat</h3>
+            </div>
+            <div className="ringkas-baris">
+              <span className="label-grup"><i className="titik-ringkas" style={{ background: 'var(--green)' }} />Pemasukan</span>
+              <strong>{rupiah(totalMasuk)}</strong>
+            </div>
+            <div className="ringkas-baris">
+              <span className="label-grup"><i className="titik-ringkas" style={{ background: 'var(--red)' }} />Pengeluaran</span>
+              <strong>{rupiah(totalKeluar)}</strong>
+            </div>
+            <div className="ringkas-baris">
+              <span className="label-grup"><i className="titik-ringkas" style={{ background: 'var(--lime-soft)' }} />Sisa</span>
+              <strong>{rupiah(saldo)}</strong>
+            </div>
+            <div className="pengaturan-garis" />
+            <div className="ringkas-batas-atas">
+              <span>Batas bulan ini</span>
+              <span>{rupiah(totalKeluar)} / {batas ? rupiah(batas) : 'Belum diatur'}</span>
+            </div>
+            <div className="progress">
+              <div
+                className="progress-bar"
+                style={{
+                  width: `${batas ? Math.min(100, persenBatas) : 0}%`,
+                  background: persenBatas > 100 ? 'var(--red)' : 'var(--lime)',
+                }}
+              />
+            </div>
+            <p className="label-kecil">{batas ? `${persenBatas}% terpakai` : 'Tentukan batas di dashboard'}</p>
+            <button type="button" className="unduh-desk" onClick={unduh} disabled={mengunduh}>
+              {mengunduh ? 'Menyiapkan...' : 'Unduh laporan PDF ↓'}
+            </button>
+          </div>
+        </div>
+      </div>
 
       {konfirmasiHapus && (
         <div className="modal-tutup" role="presentation" onClick={() => setKonfirmasiHapus(null)}>

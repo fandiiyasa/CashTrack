@@ -3,6 +3,13 @@ import AlertAnggaran from './AlertAnggaran.jsx';
 
 const API_URL = '';
 const rupiah = (nilai) => `Rp ${Number(nilai).toLocaleString('id-ID')}`;
+const labelBulan = (ym) => {
+  const [y, m] = ym.split('-');
+  return new Date(Number(y), Number(m) - 1, 1).toLocaleDateString('id-ID', {
+    month: 'long',
+    year: 'numeric',
+  });
+};
 
 async function bacaJson(respons) {
   const isi = await respons.json().catch(() => ({}));
@@ -10,7 +17,7 @@ async function bacaJson(respons) {
   return isi;
 }
 
-export default function BatasTotal({ bulan, onBatas, onSimpan, ringkas = false }) {
+export default function BatasTotal({ bulan, onBatas, onSimpan }) {
   const bulanAktif = bulan || (() => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
@@ -75,57 +82,103 @@ export default function BatasTotal({ bulan, onBatas, onSimpan, ringkas = false }
   }
 
   const belumAda = data.batas === null;
+  const persenBatas = data.batas ? Math.round((data.pengeluaran / data.batas) * 100) : 0;
   const daftarAlert = data.terlampaui
     ? [`Total pengeluaran ${rupiah(data.pengeluaran)} melebihi batas ${rupiah(data.batas)}`]
     : [];
 
+  function bukaEdit() {
+    setNilai(String(data.batas));
+    setSedangEdit(true);
+  }
+
   return (
     <section className="batas-total">
-      {!ringkas && <p className="sub">Langkah 1 dari 2</p>}
-      <h3>{belumAda ? 'Tentukan Batas Total' : 'Batas Total'}</h3>
-      <p className="sub">Batas pengeluaran bulan {data.bulan}</p>
+      <div className="batas-mobile">
+        <span className="chip chip-dark">Batas total</span>
+        <h3>{belumAda ? 'Tentukan Batas Total' : 'Batas Total'}</h3>
+        <p className="sub">Batas pengeluaran bulan {labelBulan(data.bulan)}</p>
 
-      {!belumAda && !sedangEdit && (
-        <>
-          <div className="batas-ringkas">
-            <div>
-              <span>Batas</span>
-              <strong>{rupiah(data.batas)}</strong>
+        {!belumAda && !sedangEdit && (
+          <>
+            <div className="batas-ringkas">
+              <div>
+                <span>Batas</span>
+                <strong>{rupiah(data.batas)}</strong>
+              </div>
+              <div>
+                <span>{data.terlampaui ? 'Kelebihan' : 'Sisa batas'}</span>
+                <strong className={data.terlampaui ? 'teks-bahaya' : 'teks-aman'}>
+                  {rupiah(Math.abs(data.sisa))}
+                </strong>
+              </div>
+              <button type="button" className="secondary" onClick={bukaEdit}>
+                Edit Batas
+              </button>
             </div>
-            <div>
-              <span>{data.terlampaui ? 'Kelebihan' : 'Sisa batas'}</span>
-              <strong className={data.terlampaui ? 'teks-bahaya' : 'teks-aman'}>
+            <div style={{ marginTop: 12 }}>
+              <div className="progress">
+                <div
+                  className="progress-bar"
+                  style={{
+                    width: `${Math.min(100, (data.pengeluaran / data.batas) * 100)}%`,
+                    background: data.terlampaui ? 'var(--red)' : 'var(--green-dark)',
+                  }}
+                />
+              </div>
+              <p style={{ margin: '6px 0 0', fontSize: 11, color: 'var(--gray2)' }}>
+                Terpakai {persenBatas}%
+              </p>
+            </div>
+            <AlertAnggaran daftar={daftarAlert} />
+          </>
+        )}
+      </div>
+
+      <div className="batas-desktop">
+        <div className="batas-kepala">
+          <span className="chip chip-dark">★ Batas total</span>
+          {!belumAda && !sedangEdit && (
+            <button type="button" className="batas-edit" onClick={bukaEdit} aria-label="Edit batas total">
+              …
+            </button>
+          )}
+        </div>
+
+        {!belumAda && !sedangEdit && (
+          <>
+            <p className="batas-label">Sisa anggaran</p>
+            <div className="batas-besar">
+              <strong className={data.terlampaui ? 'teks-bahaya' : ''}>
                 {rupiah(Math.abs(data.sisa))}
               </strong>
+              <span className="chip chip-white">{persenBatas > 0 ? '+' : ''}{persenBatas}% terpakai</span>
             </div>
-            <button
-              type="button"
-              className="secondary"
-              onClick={() => {
-                setNilai(String(data.batas));
-                setSedangEdit(true);
-              }}
-            >
-              Edit Batas
-            </button>
-          </div>
-          <div style={{ marginTop: 12 }}>
             <div className="progress">
               <div
                 className="progress-bar"
                 style={{
                   width: `${Math.min(100, (data.pengeluaran / data.batas) * 100)}%`,
-                  background: data.terlampaui ? 'var(--bar-kuning-bahaya)' : 'var(--bar-kuning)',
+                  background: data.terlampaui ? 'var(--red)' : 'var(--green-dark)',
                 }}
               />
             </div>
-            <p style={{ margin: '6px 0 0', fontSize: 11, color: 'var(--teks-kuning-lembut)' }}>
-              Terpakai {Math.round((data.pengeluaran / data.batas) * 100)}%
-            </p>
-          </div>
-          {!belumAda && <AlertAnggaran daftar={daftarAlert} />}
-        </>
-      )}
+            <div className="batas-dua">
+              <div>
+                <span>Batas total</span>
+                <strong>{rupiah(data.batas)}</strong>
+                <small>anggaran bulan ini</small>
+              </div>
+              <div>
+                <span>Terpakai</span>
+                <strong>{rupiah(data.pengeluaran)}</strong>
+                <small>{persenBatas}% dari batas total</small>
+              </div>
+            </div>
+            <AlertAnggaran daftar={daftarAlert} />
+          </>
+        )}
+      </div>
 
       {(belumAda || sedangEdit) && (
         <form className="form" onSubmit={simpan} style={{ marginTop: 12 }}>

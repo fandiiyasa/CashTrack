@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { warnaIkon } from '../utils/warnaKategori.js';
 
 const API_URL = '';
+const KATEGORI_UTAMA = ['Makan', 'Jajan', 'Belanja Harian', 'Hiburan', 'Kebutuhan Urgent', 'Transportasi'];
 const LAINNYA = 'Lainnya (Tulis Sendiri...)';
 const FORM_KOSONG = {
   kategori_pilihan: '',
@@ -29,7 +31,14 @@ const namaBulan = (ym) => {
   return date.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
 };
 
-export default function Transaksi() {
+const labelTanggal = (tgl) => {
+  const date = new Date(`${tgl}T00:00:00`);
+  return date
+    .toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+    .toUpperCase();
+};
+
+export default function Transaksi({ bukaFormAwal, onFormDibuka }) {
   const bulanIni = (() => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
@@ -56,25 +65,28 @@ export default function Transaksi() {
     setBulanTerpilih(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
   }
 
-  // Opsi mengikuti kategori dari Beranda; kategori yang dihapus tidak ikut tampil.
-  const pilihanKategori = Array.from(
-    new Set(daftarKategori.map((item) => item.nama).filter(Boolean))
-  ).sort((a, b) => a.localeCompare(b, 'id'));
-
-  async function muatData() {
-    const [transaksi, kategori] = await Promise.all([
-      ambilApi('/api/transaksi'),
-      ambilApi('/api/kategori').catch(() => []),
-    ]);
-    setDaftar(transaksi);
-    setDaftarKategori(Array.isArray(kategori) ? kategori : []);
-  }
+  // Kategori buatan Beranda ikut tampil sebagai opsi, bukan hanya bawaan.
+  const pilihanKategori = Array.from(new Set([
+    ...KATEGORI_UTAMA,
+    ...daftarKategori.map((item) => item.nama).filter(Boolean),
+  ]));
 
   useEffect(() => {
-    muatData()
-      .catch((error) => setPesan(error.message))
-      .finally(() => setMemuat(false));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    async function muatAwal() {
+      try {
+        const [transaksi, kategori] = await Promise.all([
+          ambilApi('/api/transaksi'),
+          ambilApi('/api/kategori').catch(() => []),
+        ]);
+        setDaftar(transaksi);
+        setDaftarKategori(Array.isArray(kategori) ? kategori : []);
+      } catch (error) {
+        setPesan(error.message);
+      } finally {
+        setMemuat(false);
+      }
+    }
+    muatAwal();
   }, []);
 
   useEffect(() => {
@@ -82,6 +94,15 @@ export default function Transaksi() {
       inputKustomRef.current?.focus();
     }
   }, [form.kategori_pilihan]);
+
+  // Tombol "Tambah Transaksi" di dashboard membuka formulir ini langsung.
+  useEffect(() => {
+    if (!bukaFormAwal) return;
+    setIdEdit(null);
+    setForm(FORM_KOSONG);
+    setTampilForm(true);
+    if (onFormDibuka) onFormDibuka();
+  }, [bukaFormAwal, onFormDibuka]);
 
   // Notifikasi singkat setelah aksi berhasil.
   useEffect(() => {
@@ -100,10 +121,11 @@ export default function Transaksi() {
   }, [bulanTerpilih]);
 
   async function muatUlang() {
-    const [, ringkasan] = await Promise.all([
-      muatData(),
+    const [data, ringkasan] = await Promise.all([
+      ambilApi('/api/transaksi'),
       ambilApi(`/api/anggaran/total?bulan=${bulanTerpilih}`).catch(() => null),
     ]);
+    setDaftar(data);
     if (ringkasan) setAnggaran(ringkasan);
   }
 
@@ -130,11 +152,10 @@ export default function Transaksi() {
   function mulaiEdit(item) {
     const nama = item.kategori_nama || '';
     const pilihanUtama = pilihanKategori.includes(nama);
-    setPesan(!nama ? 'Pilih kategori baru untuk transaksi ini.' : '');
     setIdEdit(item.id);
     setForm({
-      kategori_pilihan: !nama ? '' : pilihanUtama ? nama : LAINNYA,
-      kategori_kustom: !nama || pilihanUtama ? '' : nama,
+      kategori_pilihan: pilihanUtama ? nama : LAINNYA,
+      kategori_kustom: pilihanUtama ? '' : nama,
       tipe: item.tipe,
       nominal: String(item.nominal),
       tanggal: item.tanggal,
@@ -207,7 +228,6 @@ export default function Transaksi() {
     const q = cari.toLowerCase();
     return (
       item.kategori_nama?.toLowerCase().includes(q) ||
-      (!item.kategori_nama && 'tanpa kategori'.includes(q)) ||
       item.catatan?.toLowerCase().includes(q) ||
       item.tanggal?.includes(q)
     );
@@ -230,7 +250,7 @@ export default function Transaksi() {
 
   if (tampilForm) {
     return (
-      <section className="halaman">
+      <section className="halaman halaman-form">
         <div className="judul-form">
           <button type="button" className="ghost" onClick={() => { setTampilForm(false); setIdEdit(null); setForm(FORM_KOSONG); }} aria-label="Kembali">
             ←
@@ -239,7 +259,8 @@ export default function Transaksi() {
           <span aria-hidden="true" />
         </div>
 
-        <form className="form" onSubmit={simpan} style={{ marginTop: 8 }}>
+        <div className="card">
+          <form className="form" onSubmit={simpan}>
           <label>
             Tipe Transaksi
             <div className="toggle">
@@ -297,6 +318,7 @@ export default function Transaksi() {
               value={form.nominal}
               onChange={ubahForm}
               className="input-nominal"
+              placeholder="0"
               required
             />
           </label>
@@ -319,7 +341,8 @@ export default function Transaksi() {
           >
             Batal
           </button>
-        </form>
+          </form>
+        </div>
 
         {pesan && <p className="pesan">{pesan}</p>}
       </section>
@@ -327,127 +350,145 @@ export default function Transaksi() {
   }
 
   return (
-    <section className="halaman">
+    <section className="halaman halaman-transaksi">
       <div className="judul-halaman">
         <h2>Transaksi</h2>
       </div>
 
-      <div className="search-bar">
-        <input
-          type="text"
-          placeholder="Cari transaksi..."
-          value={cari}
-          onChange={(e) => setCari(e.target.value)}
-        />
-        <button
-          type="button"
-          className={adaFilter ? 'filter-aktif' : 'secondary'}
-          onClick={() => setTampilFilter((lama) => !lama)}
-          aria-expanded={tampilFilter}
-        >
-          Filter
-        </button>
-      </div>
-
-      {tampilFilter && (
-        <div className="form filter-panel">
-          <label>
-            Tipe
-            <select
-              value={filter.tipe}
-              onChange={(e) => setFilter({ ...filter, tipe: e.target.value })}
-            >
-              <option value="semua">Semua</option>
-              <option value="masuk">Pemasukan</option>
-              <option value="keluar">Pengeluaran</option>
-            </select>
-          </label>
-          <label>
-            Kategori
-            <select
-              value={filter.kategori}
-              onChange={(e) => setFilter({ ...filter, kategori: e.target.value })}
-            >
-              <option value="semua">Semua kategori</option>
-              {pilihanKategori.map((nama) => (
-                <option key={nama} value={nama}>{nama}</option>
-              ))}
-            </select>
-          </label>
-          <div className="filter-rentang">
-            <label>
-              Dari
-              <input
-                type="date"
-                value={filter.dari}
-                max={filter.sampai || undefined}
-                onChange={(e) => setFilter({ ...filter, dari: e.target.value })}
-              />
-            </label>
-            <label>
-              Sampai
-              <input
-                type="date"
-                value={filter.sampai}
-                min={filter.dari || undefined}
-                onChange={(e) => setFilter({ ...filter, sampai: e.target.value })}
-              />
-            </label>
-          </div>
-          <button type="button" className="secondary" onClick={() => setFilter(FILTER_KOSONG)}>
-            Reset filter
+      <div className="kolom-utama-transaksi">
+        <div className="search-bar">
+          <input
+            type="text"
+            placeholder="Cari transaksi..."
+            value={cari}
+            onChange={(e) => setCari(e.target.value)}
+          />
+          <button
+            type="button"
+            className={adaFilter ? 'filter-aktif' : 'secondary'}
+            onClick={() => setTampilFilter((lama) => !lama)}
+            aria-expanded={tampilFilter}
+          >
+            Filter
           </button>
         </div>
-      )}
 
-      <div className="month-sel">
-        <button type="button" onClick={() => geserBulan(-1)} aria-label="Bulan sebelumnya">‹</button>
-        <span>{namaBulan(bulanTerpilih)}</span>
-        <button type="button" onClick={() => geserBulan(1)} aria-label="Bulan berikutnya">›</button>
+        {tampilFilter && (
+          <div className="form filter-panel">
+            <label>
+              Tipe
+              <select
+                value={filter.tipe}
+                onChange={(e) => setFilter({ ...filter, tipe: e.target.value })}
+              >
+                <option value="semua">Semua</option>
+                <option value="masuk">Pemasukan</option>
+                <option value="keluar">Pengeluaran</option>
+              </select>
+            </label>
+            <label>
+              Kategori
+              <select
+                value={filter.kategori}
+                onChange={(e) => setFilter({ ...filter, kategori: e.target.value })}
+              >
+                <option value="semua">Semua kategori</option>
+                {pilihanKategori.map((nama) => (
+                  <option key={nama} value={nama}>{nama}</option>
+                ))}
+              </select>
+            </label>
+            <div className="filter-rentang">
+              <label>
+                Dari
+                <input
+                  type="date"
+                  value={filter.dari}
+                  max={filter.sampai || undefined}
+                  onChange={(e) => setFilter({ ...filter, dari: e.target.value })}
+                />
+              </label>
+              <label>
+                Sampai
+                <input
+                  type="date"
+                  value={filter.sampai}
+                  min={filter.dari || undefined}
+                  onChange={(e) => setFilter({ ...filter, sampai: e.target.value })}
+                />
+              </label>
+            </div>
+            <button type="button" className="secondary" onClick={() => setFilter(FILTER_KOSONG)}>
+              Reset filter
+            </button>
+          </div>
+        )}
+
+        <div className="month-sel">
+          <button type="button" onClick={() => geserBulan(-1)} aria-label="Bulan sebelumnya">‹</button>
+          <span>{namaBulan(bulanTerpilih)}</span>
+          <button type="button" onClick={() => geserBulan(1)} aria-label="Bulan berikutnya">›</button>
+        </div>
+
+        {memuat ? (
+          <p>Memuat transaksi...</p>
+        ) : (
+          <>
+            {tanggalUrut.map((tgl) => (
+              <div key={tgl} className="grup-transaksi">
+                <p className="tanggal-grup">{labelTanggal(tgl)}</p>
+                {grup[tgl].map((item) => (
+                  <div className="list-item" key={item.id}>
+                    <div
+                      className="icon"
+                      style={
+                        item.tipe === 'masuk'
+                          ? { background: '#E6F6EA', color: '#2F9E44' }
+                          : { background: warnaIkon(item.kategori_nama).bg, color: warnaIkon(item.kategori_nama).fg }
+                      }
+                    >
+                      {item.kategori_nama?.[0] || '?'}
+                    </div>
+                    <div className="info">
+                      <p className="title">{item.kategori_nama}</p>
+                      <p className="sub">{item.catatan || item.tipe}</p>
+                    </div>
+                    <div className="rincian-nominal">
+                      <p className="jenis">{item.tipe === 'masuk' ? 'Pemasukan' : 'Pengeluaran'}</p>
+                      <p className={item.tipe === 'masuk' ? 'nominal masuk' : 'nominal keluar'}>
+                        {item.tipe === 'masuk' ? '+' : '-'}{'\u00A0'}Rp{'\u00A0'}{Number(item.nominal).toLocaleString('id-ID')}
+                      </p>
+                    </div>
+                    <div className="aksi-transaksi">
+                      {idHapus === item.id ? (
+                        <>
+                          <span className="teks-konfirmasi">Hapus?</span>
+                          <button type="button" className="ghost bahaya" onClick={() => hapus(item.id)}>Ya</button>
+                          <button type="button" className="ghost" onClick={() => setIdHapus(null)}>Batal</button>
+                        </>
+                      ) : (
+                        <>
+                          <button type="button" className="ghost" onClick={() => mulaiEdit(item)}>Edit</button>
+                          <button type="button" className="ghost bahaya" onClick={() => setIdHapus(item.id)}>Hapus</button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ))}
+
+            {daftarBulan.length === 0 && <p>Belum ada transaksi pada bulan ini.</p>}
+            {daftarBulan.length > 0 && daftarFilter.length === 0 && (
+              <p>Tidak ada transaksi yang cocok dengan pencarian/filter.</p>
+            )}
+          </>
+        )}
       </div>
 
-      {memuat ? (
-        <p>Memuat transaksi...</p>
-      ) : (
-        <>
-          {tanggalUrut.map((tgl) => (
-            <div key={tgl} className="grup-transaksi">
-              <p className="tanggal-grup">{tgl}</p>
-              {grup[tgl].map((item) => (
-                <div className="list-item" key={item.id}>
-                  <div className="icon" style={{ background: item.tipe === 'masuk' ? 'var(--lavender)' : 'var(--pink)' }}>
-                    {item.kategori_nama ? item.kategori_nama[0] : '?'}
-                  </div>
-                  <div className="info">
-                    <p className="title">{item.kategori_nama || 'Tanpa kategori'}</p>
-                    <p className="sub">{item.catatan || item.tipe}</p>
-                  </div>
-                  <div className="rincian-nominal">
-                    <p className="jenis">{item.tipe === 'masuk' ? 'Pemasukan' : 'Pengeluaran'}</p>
-                    <p className={item.tipe === 'masuk' ? 'nominal masuk' : 'nominal keluar'}>
-                      {item.tipe === 'masuk' ? '+' : '-'}{'\u00A0'}Rp{'\u00A0'}{Number(item.nominal).toLocaleString('id-ID')}
-                    </p>
-                  </div>
-                  <div className="aksi-transaksi">
-                    {idHapus === item.id ? (
-                      <>
-                        <span className="teks-konfirmasi">Hapus?</span>
-                        <button type="button" className="ghost bahaya" onClick={() => hapus(item.id)}>Ya</button>
-                        <button type="button" className="ghost" onClick={() => setIdHapus(null)}>Batal</button>
-                      </>
-                    ) : (
-                      <>
-                        <button type="button" className="ghost" onClick={() => mulaiEdit(item)}>Edit</button>
-                        <button type="button" className="ghost bahaya" onClick={() => setIdHapus(item.id)}>Hapus</button>
-                      </>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          ))}
-
-          <div className="card card-soft" style={{ marginTop: 8 }}>
+      {!memuat && (
+        <div className="kolom-ringkas-transaksi">
+          <div className="card card-soft ringkas-bulan">
             <p className="label-ringkasan">Total Pengeluaran Bulan Ini</p>
             <p className="angka-ringkasan"><span className="rp">Rp</span> {Number(totalKeluar).toLocaleString('id-ID')}</p>
             {anggaran?.batas != null && (
@@ -458,17 +499,15 @@ export default function Transaksi() {
             <p className="label-ringkasan">Total Pemasukan Bulan Ini</p>
             <p className="angka-ringkasan hijau"><span className="rp">Rp</span> {Number(totalMasuk).toLocaleString('id-ID')}</p>
           </div>
-
-          <button type="button" className="fab" onClick={mulaiTambah}>
-            +  Tambah Transaksi
-          </button>
-        </>
+        </div>
       )}
 
-      {!memuat && daftarBulan.length === 0 && <p>Belum ada transaksi pada bulan ini.</p>}
-      {!memuat && daftarBulan.length > 0 && daftarFilter.length === 0 && (
-        <p>Tidak ada transaksi yang cocok dengan pencarian/filter.</p>
+      {!memuat && (
+        <button type="button" className="fab-lingkar" onClick={mulaiTambah} aria-label="Tambah transaksi">
+          +
+        </button>
       )}
+
       {pesan && <p className="pesan">{pesan}</p>}
       {notif && <div className="toast" role="status">{notif}</div>}
     </section>

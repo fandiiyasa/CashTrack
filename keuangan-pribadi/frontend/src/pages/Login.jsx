@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import logoCashTrack from '../assets/cashtrack-logo.svg';
 
 const API_URL = '';
 
@@ -36,51 +35,70 @@ export default function Login({ onLogin, onSwitchToRegister }) {
   }
 
   return (
-    <section className="card panel-login">
-      <div className="brand-login">
-        <img className="logo-login" src={logoCashTrack} alt="Logo Cash Track" />
-        <h1 className="nama-website">Cash Track</h1>
+    <section className="auth-shell">
+      <div className="auth-hero">
+        <div className="auth-brand">
+          <span className="auth-logo">C</span>
+          <span>CashTrack</span>
+        </div>
+        <h1>Uang rapi, hidup ringan.</h1>
+        <p>Catat pemasukan dan pengeluaran harian dalam satu tempat.</p>
+        <ul className="auth-fitur">
+          <li>Catat transaksi harian tanpa ribet</li>
+          <li>Pantau sisa anggaran bulanan</li>
+          <li>Unduh laporan bulanan dalam PDF</li>
+        </ul>
+        <div className="auth-chips">
+          <span className="chip chip-white">Gratis selamanya</span>
+          <span className="chip chip-outline">Tanpa iklan</span>
+        </div>
+        <p className="auth-copyright">© 2026 CashTrack · Keuangan Pribadi</p>
       </div>
-      <h2 style={{ margin: '0 0 4px' }}>Masuk ke akunmu</h2>
-      <p style={{ margin: '0 0 16px' }}>Catat pemasukan dan pengeluaran dengan rapi.</p>
-      <form className="form" onSubmit={tanganiSubmit}>
-        <label>
-          Email
-          <input
-            type="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            placeholder="nama@example.com"
-            required
-          />
-        </label>
-        <label>
-          Password
-          <input
-            type="password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            placeholder="••••••••"
-            required
-          />
-        </label>
-        <p style={{ margin: 0, fontSize: 11, color: 'var(--gray)' }}>Minimal 6 karakter</p>
-        <button type="submit" disabled={memuat}>
-          {memuat ? 'Memproses...' : 'Login'}
-        </button>
-      </form>
-      {pesan && <p className="pesan">{pesan}</p>}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '16px 0' }}>
-        <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
-        <span style={{ fontSize: 11, color: 'var(--gray)' }}>atau</span>
-        <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
+
+      <div className="auth-sheet">
+        <span className="auth-badge">Masuk</span>
+        <h2>Selamat datang</h2>
+        <p className="auth-sub">Masuk untuk melanjutkan catatanmu.</p>
+
+        <form className="form" onSubmit={tanganiSubmit}>
+          <label>
+            Email
+            <input
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="nama@example.com"
+              required
+            />
+          </label>
+          <label>
+            Kata sandi
+            <input
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              placeholder="••••••••"
+              required
+            />
+          </label>
+          <p style={{ margin: 0, fontSize: 10, color: 'var(--gray)' }}>Minimal 6 karakter</p>
+          <button type="submit" disabled={memuat}>
+            {memuat ? 'Memproses...' : 'Masuk →'}
+          </button>
+          <p className="auth-syarat">
+            Dengan masuk, kamu menyetujui Syarat Layanan dan Kebijakan Privasi CashTrack.
+          </p>
+        </form>
+
+        {pesan && <p className="pesan" style={{ marginTop: 12 }}>{pesan}</p>}
+
+        <p className="auth-foot">
+          Belum punya akun?{' '}
+          <button type="button" className="tautan" onClick={onSwitchToRegister}>
+            Daftar gratis
+          </button>
+        </p>
       </div>
-      <button type="button" className="secondary" onClick={onSwitchToRegister}>
-        Daftar Akun
-      </button>
-      <p className="tautan-auth" style={{ textAlign: 'center', marginTop: 16 }}>
-        © 2026 CashTrack · Keuangan Pribadi
-      </p>
     </section>
   );
 }

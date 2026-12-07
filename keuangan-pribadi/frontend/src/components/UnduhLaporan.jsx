@@ -1,6 +1,13 @@
 import { useState } from 'react';
+import { unduhLaporanPdf, unduhLaporanMingguanPdf } from '../utils/unduhLaporan.js';
 
-const API_URL = '';
+const labelBulan = (ym) => {
+  const [y, m] = ym.split('-');
+  return new Date(Number(y), Number(m) - 1, 1).toLocaleDateString('id-ID', {
+    month: 'long',
+    year: 'numeric',
+  });
+};
 
 // Bentuk minggu ISO berjalan sebagai YYYY-Www (Senin sampai Minggu).
 function mingguBerjalan() {
@@ -14,17 +21,6 @@ function mingguBerjalan() {
   return `${tahun}-W${String(nomor).padStart(2, '0')}`;
 }
 
-function simpanFile(blob, namaFile) {
-  const url = URL.createObjectURL(blob);
-  const tautan = document.createElement('a');
-  tautan.href = url;
-  tautan.download = namaFile;
-  document.body.appendChild(tautan);
-  tautan.click();
-  tautan.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
 // Komponen unduh laporan: PDF bulanan dan mingguan diambil dari API memakai cookie session.
 export default function UnduhLaporan({ bulan }) {
   const [minggu, setMinggu] = useState(mingguBerjalan);
@@ -32,23 +28,11 @@ export default function UnduhLaporan({ bulan }) {
   const [memuatBulanan, setMemuatBulanan] = useState(false);
   const [memuatMingguan, setMemuatMingguan] = useState(false);
 
-  async function ambihPdf(path, namaFile) {
-    const respons = await fetch(`${API_URL}${path}`, { credentials: 'include' });
-    if (!respons.ok) {
-      const isi = await respons.json().catch(() => ({}));
-      throw new Error(isi.pesan || 'Gagal mengunduh laporan');
-    }
-    simpanFile(await respons.blob(), namaFile);
-  }
-
   async function unduhBulanan() {
     setPesan('');
     setMemuatBulanan(true);
     try {
-      await ambihPdf(
-        `/api/laporan/pdf?bulan=${encodeURIComponent(bulan)}`,
-        `laporan-transaksi-${bulan}.pdf`
-      );
+      await unduhLaporanPdf(bulan);
     } catch (error) {
       setPesan(error.message);
     } finally {
@@ -64,10 +48,7 @@ export default function UnduhLaporan({ bulan }) {
     }
     setMemuatMingguan(true);
     try {
-      await ambihPdf(
-        `/api/laporan/mingguan/pdf?minggu=${encodeURIComponent(minggu)}`,
-        `laporan-transaksi-minggu-${minggu}.pdf`
-      );
+      await unduhLaporanMingguanPdf(minggu);
     } catch (error) {
       setPesan(error.message);
     } finally {
@@ -78,7 +59,7 @@ export default function UnduhLaporan({ bulan }) {
   return (
     <section className="unduh">
       <h3>Unduh Laporan</h3>
-      <p>Laporan transaksi bulanan dan mingguan dalam bentuk PDF bertabel.</p>
+      <p>Laporan transaksi bulan {labelBulan(bulan)} dan mingguan dalam bentuk PDF bertabel.</p>
       <div className="form-unduh">
         <div className="baris-unduh">
           <label>
