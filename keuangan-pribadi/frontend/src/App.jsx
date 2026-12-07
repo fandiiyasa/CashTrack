@@ -8,6 +8,13 @@ import Register from './pages/Register.jsx';
 import Transaksi from './pages/Transaksi.jsx';
 
 const API_URL = '';
+const HALAMAN_VALID = ['beranda', 'dashboard', 'transaksi', 'pengaturan'];
+
+// Halaman disimpan di hash URL agar refresh dan tombol back tetap konsisten.
+function halamanDariHash() {
+  const nama = window.location.hash.replace(/^#\/?/, '');
+  return HALAMAN_VALID.includes(nama) ? nama : 'beranda';
+}
 
 // Baca preferensi yang tersimpan, dengan nilai bawah aman jika localStorage gagal.
 function bacaPreferensi(kunci, nilaiAwal, pilihan) {
@@ -22,7 +29,7 @@ function bacaPreferensi(kunci, nilaiAwal, pilihan) {
 // App menyimpan status login, halaman, tema, dan mode tampilan.
 export default function App() {
   const [pengguna, setPengguna] = useState(null);
-  const [halaman, setHalaman] = useState('beranda');
+  const [halaman, setHalaman] = useState(halamanDariHash);
   const [modeAuth, setModeAuth] = useState('login');
   const [memuat, setMemuat] = useState(true);
   const [tema, setTema] = useState(() => bacaPreferensi('cashtrack-tema', 'terang', ['terang', 'gelap']));
@@ -52,10 +59,23 @@ export default function App() {
     }
   }, [tema, tampilan]);
 
+  // Sinkronkan state halaman dengan hash, termasuk tombol back/forward browser.
+  useEffect(() => {
+    const tanganiHash = () => setHalaman(halamanDariHash());
+    window.addEventListener('hashchange', tanganiHash);
+    return () => window.removeEventListener('hashchange', tanganiHash);
+  }, []);
+
+  function bukaHalaman(nama) {
+    setHalaman(nama);
+    const hash = `#/${nama}`;
+    if (window.location.hash !== hash) window.location.hash = hash;
+  }
+
   // Setelah login/register berhasil, arahkan ke beranda.
   function tanganiLogin(data) {
     setPengguna(data);
-    setHalaman('beranda');
+    bukaHalaman('beranda');
     setModeAuth('login');
   }
 
@@ -67,7 +87,7 @@ export default function App() {
       });
     } finally {
       setPengguna(null);
-      setHalaman('beranda');
+      bukaHalaman('beranda');
       setModeAuth('login');
     }
   }
@@ -86,7 +106,7 @@ export default function App() {
         <Header
           judul="CashTrack"
           pengguna={pengguna}
-          onBukaPengaturan={() => setHalaman('pengaturan')}
+          onBukaPengaturan={() => bukaHalaman('pengaturan')}
         />
       )}
       <main>
@@ -96,21 +116,21 @@ export default function App() {
               <button
                 type="button"
                 className={halaman === 'beranda' ? 'aktif' : ''}
-                onClick={() => setHalaman('beranda')}
+                onClick={() => bukaHalaman('beranda')}
               >
                 Beranda
               </button>
               <button
                 type="button"
                 className={halaman === 'dashboard' ? 'aktif' : ''}
-                onClick={() => setHalaman('dashboard')}
+                onClick={() => bukaHalaman('dashboard')}
               >
                 Dashboard
               </button>
               <button
                 type="button"
                 className={halaman === 'transaksi' ? 'aktif' : ''}
-                onClick={() => setHalaman('transaksi')}
+                onClick={() => bukaHalaman('transaksi')}
               >
                 Transaksi
               </button>
@@ -127,7 +147,7 @@ export default function App() {
             ) : halaman === 'transaksi' ? (
               <Transaksi />
             ) : halaman === 'beranda' ? (
-              <Beranda pengguna={pengguna} onKeDashboard={() => setHalaman('dashboard')} />
+              <Beranda pengguna={pengguna} onKeDashboard={() => bukaHalaman('dashboard')} />
             ) : (
               <Dashboard />
             )}

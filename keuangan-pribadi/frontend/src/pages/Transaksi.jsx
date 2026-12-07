@@ -10,6 +10,8 @@ const FORM_KOSONG = {
   tanggal: '',
   catatan: '',
 };
+const FILTER_KOSONG = { tipe: 'semua', kategori: 'semua', dari: '', sampai: '' };
+const rp = (nilai) => `Rp ${Number(nilai || 0).toLocaleString('id-ID')}`;
 
 async function ambilApi(path, opsi = {}) {
   const respons = await fetch(`${API_URL}${path}`, {
@@ -41,6 +43,11 @@ export default function Transaksi() {
   const [tampilForm, setTampilForm] = useState(false);
   const [cari, setCari] = useState('');
   const [bulanTerpilih, setBulanTerpilih] = useState(bulanIni);
+  const [tampilFilter, setTampilFilter] = useState(false);
+  const [filter, setFilter] = useState(FILTER_KOSONG);
+  const [idHapus, setIdHapus] = useState(null);
+  const [notif, setNotif] = useState('');
+  const [anggaran, setAnggaran] = useState(null);
   const inputKustomRef = useRef(null);
 
   function geserBulan(delta) {
@@ -76,8 +83,28 @@ export default function Transaksi() {
     }
   }, [form.kategori_pilihan]);
 
+  // Notifikasi singkat setelah aksi berhasil.
+  useEffect(() => {
+    if (!notif) return undefined;
+    const timer = setTimeout(() => setNotif(''), 2500);
+    return () => clearTimeout(timer);
+  }, [notif]);
+
+  // Batas total ikut berganti saat bulan digeser.
+  useEffect(() => {
+    let batal = false;
+    ambilApi(`/api/anggaran/total?bulan=${bulanTerpilih}`)
+      .then((hasil) => { if (!batal) setAnggaran(hasil); })
+      .catch(() => { if (!batal) setAnggaran(null); });
+    return () => { batal = true; };
+  }, [bulanTerpilih]);
+
   async function muatUlang() {
-    await muatData();
+    const [, ringkasan] = await Promise.all([
+      muatData(),
+      ambilApi(`/api/anggaran/total?bulan=${bulanTerpilih}`).catch(() => null),
+    ]);
+    if (ringkasan) setAnggaran(ringkasan);
   }
 
   function ubahForm(event) {
@@ -141,6 +168,7 @@ export default function Transaksi() {
     };
 
     try {
+      const pesanSukses = idEdit ? 'Perubahan disimpan' : 'Transaksi ditambahkan';
       await ambilApi(idEdit ? `/api/transaksi/${idEdit}` : '/api/transaksi', {
         method: idEdit ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -149,6 +177,7 @@ export default function Transaksi() {
       setForm(FORM_KOSONG);
       setIdEdit(null);
       setTampilForm(false);
+      setNotif(pesanSukses);
       await muatUlang();
     } catch (error) {
       setPesan(error.message);
@@ -158,6 +187,8 @@ export default function Transaksi() {
   async function hapus(id) {
     try {
       await ambilApi(`/api/transaksi/${id}`, { method: 'DELETE' });
+      setIdHapus(null);
+      setNotif('Transaksi dihapus');
       await muatUlang();
     } catch (error) {
       setPesan(error.message);
@@ -165,7 +196,13 @@ export default function Transaksi() {
   }
 
   const daftarBulan = daftar.filter((item) => item.tanggal?.startsWith(bulanTerpilih));
+  const adaFilter =
+    filter.tipe !== 'semua' || filter.kategori !== 'semua' || Boolean(filter.dari) || Boolean(filter.sampai);
   const daftarFilter = daftarBulan.filter((item) => {
+    if (filter.tipe !== 'semua' && item.tipe !== filter.tipe) return false;
+    if (filter.kategori !== 'semua' && item.kategori_nama !== filter.kategori) return false;
+    if (filter.dari && item.tanggal < filter.dari) return false;
+    if (filter.sampai && item.tanggal > filter.sampai) return false;
     if (!cari) return true;
     const q = cari.toLowerCase();
     return (
@@ -199,9 +236,7 @@ export default function Transaksi() {
             ←
           </button>
           <h2>{idEdit ? 'Edit Transaksi' : 'Tambah Transaksi'}</h2>
-          <button type="button" className="ghost teks-simpan" onClick={() => { setTampilForm(false); setIdEdit(null); setForm(FORM_KOSONG); }}>
-            Simpan
-          </button>
+          <span aria-hidden="true" />
         </div>
 
         <form className="form" onSubmit={simpan} style={{ marginTop: 8 }}>
@@ -304,8 +339,66 @@ export default function Transaksi() {
           value={cari}
           onChange={(e) => setCari(e.target.value)}
         />
-        <button type="button" className="secondary">Filter</button>
+        <button
+          type="button"
+          className={adaFilter ? 'filter-aktif' : 'secondary'}
+          onClick={() => setTampilFilter((lama) => !lama)}
+          aria-expanded={tampilFilter}
+        >
+          Filter
+        </button>
       </div>
+
+      {tampilFilter && (
+        <div className="form filter-panel">
+          <label>
+            Tipe
+            <select
+              value={filter.tipe}
+              onChange={(e) => setFilter({ ...filter, tipe: e.target.value })}
+            >
+              <option value="semua">Semua</option>
+              <option value="masuk">Pemasukan</option>
+              <option value="keluar">Pengeluaran</option>
+            </select>
+          </label>
+          <label>
+            Kategori
+            <select
+              value={filter.kategori}
+              onChange={(e) => setFilter({ ...filter, kategori: e.target.value })}
+            >
+              <option value="semua">Semua kategori</option>
+              {pilihanKategori.map((nama) => (
+                <option key={nama} value={nama}>{nama}</option>
+              ))}
+            </select>
+          </label>
+          <div className="filter-rentang">
+            <label>
+              Dari
+              <input
+                type="date"
+                value={filter.dari}
+                max={filter.sampai || undefined}
+                onChange={(e) => setFilter({ ...filter, dari: e.target.value })}
+              />
+            </label>
+            <label>
+              Sampai
+              <input
+                type="date"
+                value={filter.sampai}
+                min={filter.dari || undefined}
+                onChange={(e) => setFilter({ ...filter, sampai: e.target.value })}
+              />
+            </label>
+          </div>
+          <button type="button" className="secondary" onClick={() => setFilter(FILTER_KOSONG)}>
+            Reset filter
+          </button>
+        </div>
+      )}
 
       <div className="month-sel">
         <button type="button" onClick={() => geserBulan(-1)} aria-label="Bulan sebelumnya">‹</button>
@@ -336,8 +429,18 @@ export default function Transaksi() {
                     </p>
                   </div>
                   <div className="aksi-transaksi">
-                    <button type="button" className="ghost" onClick={() => mulaiEdit(item)}>Edit</button>
-                    <button type="button" className="ghost bahaya" onClick={() => hapus(item.id)}>Hapus</button>
+                    {idHapus === item.id ? (
+                      <>
+                        <span className="teks-konfirmasi">Hapus?</span>
+                        <button type="button" className="ghost bahaya" onClick={() => hapus(item.id)}>Ya</button>
+                        <button type="button" className="ghost" onClick={() => setIdHapus(null)}>Batal</button>
+                      </>
+                    ) : (
+                      <>
+                        <button type="button" className="ghost" onClick={() => mulaiEdit(item)}>Edit</button>
+                        <button type="button" className="ghost bahaya" onClick={() => setIdHapus(item.id)}>Hapus</button>
+                      </>
+                    )}
                   </div>
                 </div>
               ))}
@@ -347,9 +450,13 @@ export default function Transaksi() {
           <div className="card card-soft" style={{ marginTop: 8 }}>
             <p className="label-ringkasan">Total Pengeluaran Bulan Ini</p>
             <p className="angka-ringkasan"><span className="rp">Rp</span> {Number(totalKeluar).toLocaleString('id-ID')}</p>
+            {anggaran?.batas != null && (
+              <p className="catatan-ringkasan">
+                dari batas {rp(anggaran.batas)} · terpakai {Math.round((totalKeluar / anggaran.batas) * 100)}%
+              </p>
+            )}
             <p className="label-ringkasan">Total Pemasukan Bulan Ini</p>
             <p className="angka-ringkasan hijau"><span className="rp">Rp</span> {Number(totalMasuk).toLocaleString('id-ID')}</p>
-            <p className="catatan-ringkasan">dari batas total</p>
           </div>
 
           <button type="button" className="fab" onClick={mulaiTambah}>
@@ -359,7 +466,11 @@ export default function Transaksi() {
       )}
 
       {!memuat && daftarBulan.length === 0 && <p>Belum ada transaksi pada bulan ini.</p>}
+      {!memuat && daftarBulan.length > 0 && daftarFilter.length === 0 && (
+        <p>Tidak ada transaksi yang cocok dengan pencarian/filter.</p>
+      )}
       {pesan && <p className="pesan">{pesan}</p>}
+      {notif && <div className="toast" role="status">{notif}</div>}
     </section>
   );
 }

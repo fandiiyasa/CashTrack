@@ -10,7 +10,7 @@ async function bacaJson(respons) {
   return isi;
 }
 
-export default function BatasTotal({ bulan, onBatas, onSimpan }) {
+export default function BatasTotal({ bulan, onBatas, onSimpan, ringkas = false }) {
   const bulanAktif = bulan || (() => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
@@ -81,8 +81,8 @@ export default function BatasTotal({ bulan, onBatas, onSimpan }) {
 
   return (
     <section className="batas-total">
-      <p className="sub">Langkah 1 dari 2</p>
-      <h3>Tentukan Batas Total</h3>
+      {!ringkas && <p className="sub">Langkah 1 dari 2</p>}
+      <h3>{belumAda ? 'Tentukan Batas Total' : 'Batas Total'}</h3>
       <p className="sub">Batas pengeluaran bulan {data.bulan}</p>
 
       {!belumAda && !sedangEdit && (

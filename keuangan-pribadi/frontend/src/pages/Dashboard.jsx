@@ -132,7 +132,7 @@ export default function Dashboard() {
         <button type="button" onClick={() => geserBulan(1)} aria-label="Bulan berikutnya">›</button>
       </div>
 
-      <BatasTotal bulan={bulanTerpilih} onSimpan={tanganiPerubahanBatas} />
+      <BatasTotal bulan={bulanTerpilih} onSimpan={tanganiPerubahanBatas} ringkas />
 
       <div className="ringkasan">
         <div className="card card-lavender">
