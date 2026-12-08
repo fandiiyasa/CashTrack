@@ -5,6 +5,8 @@ import { NAMA_KATEGORI_TOTAL, ringkasanBatasTotal } from '../utils/batasTotal.js
 
 const router = Router();
 const rupiah = (nilai) => `Rp ${Number(nilai).toLocaleString('id-ID')}`;
+// Pengeluaran dianggap mendekati batas saat mencapai 80% dari anggaran.
+const AMBANG_PERINGATAN = 80;
 
 // GET /api/dashboard — ringkasan, total per grup, dan batas total bulan ini.
 router.get('/', async (req, res) => {
@@ -66,12 +68,19 @@ router.get('/', async (req, res) => {
       perGrup[baris.grup] = (perGrup[baris.grup] || 0) + baris.total;
     });
 
-    // Alert hanya berdasarkan batas total, bukan batas per kategori.
+    // Alert berdasarkan batas total: terlampaui atau sudah mendekati batas.
     const alert = [];
-    if (batasTotal.batas !== null && batasTotal.terlampaui) {
-      alert.push(
-        `Total pengeluaran ${rupiah(totalKeluar)} melebihi batas ${rupiah(batasTotal.batas)}`
-      );
+    if (batasTotal.batas !== null) {
+      const persen = Math.round((totalKeluar / batasTotal.batas) * 100);
+      if (batasTotal.terlampaui) {
+        alert.push(
+          `Total pengeluaran ${rupiah(totalKeluar)} melebihi batas ${rupiah(batasTotal.batas)}`
+        );
+      } else if (persen >= AMBANG_PERINGATAN) {
+        alert.push(
+          `Pengeluaran sudah ${persen}% dari batas. Sisa ${rupiah(batasTotal.sisa)}`
+        );
+      }
     }
 
     res.json({

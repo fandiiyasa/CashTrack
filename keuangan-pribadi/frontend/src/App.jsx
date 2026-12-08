@@ -200,6 +200,7 @@ export default function App() {
                 pengguna={pengguna}
                 onKeDashboard={() => bukaHalaman('dashboard')}
                 onKeTransaksi={() => bukaHalaman('transaksi')}
+                onAlert={setJumlahNotif}
               />
             ) : halaman === 'pengaturan' ? (
               <Pengaturan

@@ -83,9 +83,14 @@ export default function BatasTotal({ bulan, onBatas, onSimpan }) {
 
   const belumAda = data.batas === null;
   const persenBatas = data.batas ? Math.round((data.pengeluaran / data.batas) * 100) : 0;
+  // Sama dengan ambang di backend: 80% dari batas sudah perlu diperingatkan.
+  const mendekati = data.batas !== null && !data.terlampaui && persenBatas >= 80;
   const daftarAlert = data.terlampaui
     ? [`Total pengeluaran ${rupiah(data.pengeluaran)} melebihi batas ${rupiah(data.batas)}`]
-    : [];
+    : mendekati
+      ? [`Pengeluaran sudah ${persenBatas}% dari batas. Sisa ${rupiah(data.sisa)}`]
+      : [];
+  const jenisAlert = data.terlampaui ? 'bahaya' : mendekati ? 'peringatan' : 'aman';
 
   function bukaEdit() {
     setNilai(String(data.batas));
@@ -108,7 +113,7 @@ export default function BatasTotal({ bulan, onBatas, onSimpan }) {
               </div>
               <div>
                 <span>{data.terlampaui ? 'Kelebihan' : 'Sisa batas'}</span>
-                <strong className={data.terlampaui ? 'teks-bahaya' : 'teks-aman'}>
+                <strong className={data.terlampaui ? 'teks-bahaya' : mendekati ? 'teks-peringatan' : 'teks-aman'}>
                   {rupiah(Math.abs(data.sisa))}
                 </strong>
               </div>
@@ -122,7 +127,11 @@ export default function BatasTotal({ bulan, onBatas, onSimpan }) {
                   className="progress-bar"
                   style={{
                     width: `${Math.min(100, (data.pengeluaran / data.batas) * 100)}%`,
-                    background: data.terlampaui ? 'var(--red)' : 'var(--green-dark)',
+                    background: data.terlampaui
+                      ? 'var(--red)'
+                      : mendekati
+                        ? 'var(--warning)'
+                        : 'var(--green-dark)',
                   }}
                 />
               </div>
@@ -130,7 +139,7 @@ export default function BatasTotal({ bulan, onBatas, onSimpan }) {
                 Terpakai {persenBatas}%
               </p>
             </div>
-            <AlertAnggaran daftar={daftarAlert} />
+            <AlertAnggaran daftar={daftarAlert} jenis={jenisAlert} />
           </>
         )}
       </div>
@@ -149,7 +158,7 @@ export default function BatasTotal({ bulan, onBatas, onSimpan }) {
           <>
             <p className="batas-label">Sisa anggaran</p>
             <div className="batas-besar">
-              <strong className={data.terlampaui ? 'teks-bahaya' : ''}>
+              <strong className={data.terlampaui ? 'teks-bahaya' : mendekati ? 'teks-peringatan' : ''}>
                 {rupiah(Math.abs(data.sisa))}
               </strong>
               <span className="chip chip-white">{persenBatas > 0 ? '+' : ''}{persenBatas}% terpakai</span>
@@ -159,7 +168,11 @@ export default function BatasTotal({ bulan, onBatas, onSimpan }) {
                 className="progress-bar"
                 style={{
                   width: `${Math.min(100, (data.pengeluaran / data.batas) * 100)}%`,
-                  background: data.terlampaui ? 'var(--red)' : 'var(--green-dark)',
+                  background: data.terlampaui
+                    ? 'var(--red)'
+                    : mendekati
+                      ? 'var(--warning)'
+                      : 'var(--green-dark)',
                 }}
               />
             </div>
@@ -175,7 +188,7 @@ export default function BatasTotal({ bulan, onBatas, onSimpan }) {
                 <small>{persenBatas}% dari batas total</small>
               </div>
             </div>
-            <AlertAnggaran daftar={daftarAlert} />
+            <AlertAnggaran daftar={daftarAlert} jenis={jenisAlert} />
           </>
         )}
       </div>

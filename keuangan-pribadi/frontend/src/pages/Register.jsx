@@ -60,9 +60,6 @@ export default function Register({ onLogin, onSwitchToLogin }) {
           <li>Atur batas anggaran bulanan</li>
           <li>Laporan PDF siap diunduh</li>
         </ul>
-        <div className="auth-chips">
-          <span className="chip chip-white">Gratis selamanya</span>
-        </div>
         <p className="auth-copyright">© 2026 CashTrack · Keuangan Pribadi</p>
       </div>
 

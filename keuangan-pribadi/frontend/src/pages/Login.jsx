@@ -48,10 +48,6 @@ export default function Login({ onLogin, onSwitchToRegister }) {
           <li>Pantau sisa anggaran bulanan</li>
           <li>Unduh laporan bulanan dalam PDF</li>
         </ul>
-        <div className="auth-chips">
-          <span className="chip chip-white">Gratis selamanya</span>
-          <span className="chip chip-outline">Tanpa iklan</span>
-        </div>
         <p className="auth-copyright">© 2026 CashTrack · Keuangan Pribadi</p>
       </div>
 

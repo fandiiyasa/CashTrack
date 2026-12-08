@@ -19,7 +19,7 @@ function labelSaldo() {
   return `SALDO ${bulan} ${d.getFullYear()}`;
 }
 
-export default function Beranda({ pengguna, onKeDashboard, onKeTransaksi }) {
+export default function Beranda({ pengguna, onKeDashboard, onKeTransaksi, onAlert }) {
   const [grup, setGrup] = useState('Harian');
   const [namaKategori, setNamaKategori] = useState('');
   const [daftarKategori, setDaftarKategori] = useState([]);
@@ -97,12 +97,12 @@ export default function Beranda({ pengguna, onKeDashboard, onKeTransaksi }) {
     await kirimKategori(namaKategori, grup, (nama) => `Kategori "${nama}" dimasukkan ke grup ${grup}.`);
   }
 
-  // Form cepat desktop: cukup nama kategori, otomatis masuk grup Harian.
+  // Form cepat desktop: nama kategori + grup yang dipilih.
   async function tambahKategoriCepat(event) {
     event.preventDefault();
     setPesan('');
     setSukses('');
-    await kirimKategori(namaKategori, 'Harian', (nama) => `Kategori "${nama}" ditambahkan ke grup Harian.`);
+    await kirimKategori(namaKategori, grup, (nama) => `Kategori "${nama}" ditambahkan ke grup ${grup}.`);
   }
 
   async function hapusKategori() {
@@ -174,6 +174,29 @@ export default function Beranda({ pengguna, onKeDashboard, onKeTransaksi }) {
   const saldo = Number(ringkasan?.saldo || 0);
   const batas = ringkasan?.batas_total?.batas ?? null;
   const persenBatas = batas ? Math.round((totalKeluar / batas) * 100) : 0;
+  const batasTerlampaui = batas !== null && totalKeluar > batas;
+  const batasMendekati = batas !== null && !batasTerlampaui && persenBatas >= 80;
+
+  // Tandai badge notifikasi di header saat anggaran mendekati/melewati batas.
+  useEffect(() => {
+    if (onAlert) onAlert(batasTerlampaui || batasMendekati ? 1 : 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [batasTerlampaui, batasMendekati, onAlert]);
+
+  const bannerPeringatan = batas !== null && (batasTerlampaui || batasMendekati) ? (
+    <div className={`alert${batasTerlampaui ? '' : ' peringatan'}`} role="status">
+      <strong>
+        {batasTerlampaui
+          ? 'Peringatan anggaran terlampaui:'
+          : 'Peringatan: pengeluaran mendekati batas:'}
+      </strong>
+      <p>
+        {batasTerlampaui
+          ? `Pengeluaran ${rupiah(totalKeluar)} melebihi batas ${rupiah(batas)}.`
+          : `Pengeluaran sudah ${persenBatas}% dari batas. Sisa ${rupiah(batas - totalKeluar)}.`}
+      </p>
+    </div>
+  ) : null;
 
   const hariIni = ymd(new Date());
   const transaksiHariIni = semuaTransaksi.filter((item) => item.tanggal === hariIni);
@@ -201,6 +224,8 @@ export default function Beranda({ pengguna, onKeDashboard, onKeTransaksi }) {
             </div>
           </div>
         </section>
+
+        {bannerPeringatan}
 
         <div className="card">
           <h3>Tambah kategori</h3>
@@ -276,6 +301,7 @@ export default function Beranda({ pengguna, onKeDashboard, onKeTransaksi }) {
 
       <div className="beranda-desktop">
         <div className="beranda-kiri">
+          {bannerPeringatan}
           <section className="hero-saldo hero-desk">
             <span className="hero-bintang" aria-hidden="true" />
             <div className="hero-top">
@@ -349,6 +375,22 @@ export default function Beranda({ pengguna, onKeDashboard, onKeTransaksi }) {
               <h3>Tambah kategori</h3>
             </div>
             <p className="sub-kartu">Catat pengeluaran lebih cepat</p>
+            <div className="pilih-grup">
+              {GRUP.map((item) => (
+                <button
+                  type="button"
+                  key={item}
+                  className={grup === item ? 'grup-aktif' : ''}
+                  onClick={() => {
+                    setGrup(item);
+                    setPesan('');
+                    setSukses('');
+                  }}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
             <form className="form form-kategori-cepat" onSubmit={tambahKategoriCepat}>
               <input
                 type="text"

@@ -14,6 +14,7 @@
   --lime-pale: #dffba6;
   --green-dark: #173d0e;
   --red: #e5484d;
+  --warning: #d97706;
   --green: #2f9e44;
   --border: #e4e4e0;
   --input: #f3f3f1;
@@ -429,11 +430,6 @@ button.lime {
   color: var(--ink);
 }
 
-.chip-outline {
-  border: 1px solid rgba(23, 61, 14, 0.25);
-  color: var(--green-dark);
-}
-
 .chip-soft {
   background: var(--input);
   color: var(--gray2);
@@ -495,13 +491,6 @@ button.lime {
   font-size: 12px;
   line-height: 1.5;
   color: rgba(23, 61, 14, 0.72);
-}
-
-.auth-chips {
-  display: flex;
-  gap: 8px;
-  margin-top: 16px;
-  flex-wrap: wrap;
 }
 
 .auth-sheet {
@@ -919,12 +908,6 @@ button.lime {
 }
 
 /* Auth links */
-.tautan-auth {
-  margin: 12px 0 0;
-  color: var(--gray);
-  font-size: 12px;
-}
-
 .tautan {
   padding: 0;
   background: none;
@@ -937,6 +920,10 @@ button.lime {
 
 .tautan:hover {
   color: var(--gray2);
+}
+
+[data-tema='gelap'] .tautan {
+  color: var(--lime);
 }
 
 /* Progress bar */
@@ -1609,6 +1596,7 @@ button.lime {
   --border: #2c322b;
   --input: #242823;
   --soft: #20241f;
+  --warning: #fbbf24;
   --lime-soft: #b9e657;
   --lime-pale: #26351a;
   --grup-lainnya: #6b7167;
@@ -2633,10 +2621,6 @@ button.lime {
     flex-shrink: 0;
   }
 
-  [data-tata-letak='desktop'] .auth-chips {
-    margin-top: 28px;
-  }
-
   [data-tata-letak='desktop'] .auth-copyright {
     display: block;
     margin: auto 0 0;
@@ -3253,4 +3237,38 @@ button.lime {
   width: auto;
   padding: 10px 14px;
   font-size: 12px;
+}
+
+/* ===== Peringatan anggaran mendekati batas ===== */
+.alert.peringatan {
+  background: #fff7e6;
+  color: #b45309;
+}
+
+[data-tema='gelap'] .alert.peringatan {
+  background: #3a2a12;
+  color: #fbbf24;
+}
+
+.teks-peringatan {
+  color: var(--warning);
+}
+
+.beranda-mobile > .alert {
+  margin: 14px 0 0;
+}
+
+/* Alert di kartu lime BatasTotal: pakai latar transparan agar tetap terbaca di tema gelap. */
+.batas-total .alert {
+  background: rgba(255, 255, 255, 0.62);
+  color: #b42318;
+}
+
+.batas-total .alert.peringatan {
+  background: rgba(255, 255, 255, 0.62);
+  color: #8a4b00;
+}
+
+.batas-total .teks-peringatan {
+  color: #8a4b00;
 }
