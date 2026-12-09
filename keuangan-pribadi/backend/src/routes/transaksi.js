@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import pool from '../db.js';
 import { idKategoriTotal, NAMA_KATEGORI_TOTAL } from '../utils/batasTotal.js';
+import { cekBatasHarian, tanggalJakarta } from '../utils/batasHarian.js';
 
 const router = Router();
 
@@ -63,6 +64,11 @@ async function validasiTransaksi(req, res) {
     res.status(400).json({ pesan: 'tanggal harus berformat YYYY-MM-DD' });
     return null;
   }
+  const hariIni = tanggalJakarta();
+  if (tanggal > hariIni) {
+    res.status(400).json({ pesan: 'Tanggal tidak boleh melebihi hari ini' });
+    return null;
+  }
 
   let kategori;
   if (kategori_nama !== undefined && kategori_nama !== null && String(kategori_nama).trim() !== '') {
@@ -95,6 +101,17 @@ async function validasiTransaksi(req, res) {
     tanggal,
     catatan: catatan || null,
   };
+}
+
+// Pesan penolakan saat pengeluaran akan melewati batas harian.
+function tolakBatasHarian(res, cek) {
+  const rupiah = (nilai) => `Rp ${Number(nilai).toLocaleString('id-ID')}`;
+  return res.status(409).json({
+    pesan: `Pengeluaran ditolak. Batas harian ${rupiah(cek.batas_harian)} sudah tercapai; sisa ${rupiah(cek.sisa)}.`,
+    batas_harian: cek.batas_harian,
+    pengeluaran: cek.pengeluaran,
+    sisa: cek.sisa,
+  });
 }
 
 // GET /api/transaksi — semua transaksi milik pengguna yang login.
@@ -136,6 +153,11 @@ router.post('/', async (req, res) => {
   if (!data) return;
 
   try {
+    if (data.tipe === 'keluar') {
+      const cek = await cekBatasHarian(req.user_id, data.tanggal, data.nominal);
+      if (!cek.boleh) return tolakBatasHarian(res, cek);
+    }
+
     const hasil = await pool.query(
       `INSERT INTO transaksi (user_id, kategori_id, tipe, nominal, tanggal, catatan)
        VALUES ($1, $2, $3, $4, $5, $6)
@@ -156,6 +178,11 @@ router.put('/:id', async (req, res) => {
   if (!data) return;
 
   try {
+    if (data.tipe === 'keluar') {
+      const cek = await cekBatasHarian(req.user_id, data.tanggal, data.nominal, req.params.id);
+      if (!cek.boleh) return tolakBatasHarian(res, cek);
+    }
+
     const hasil = await pool.query(
       `UPDATE transaksi
        SET kategori_id = $1, tipe = $2, nominal = $3, tanggal = $4, catatan = $5

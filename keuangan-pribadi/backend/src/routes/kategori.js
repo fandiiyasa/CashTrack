@@ -52,19 +52,20 @@ router.post('/', async (req, res) => {
       return res.status(400).json({ pesan: 'nama kategori tidak valid' });
     }
 
-    // Nama kategori bersifat global; jika sudah ada, cukup ubah grupnya.
+    // Nama kategori bersifat global dan case-insensitive.
+    // Duplikat ditolak agar tidak muncul lagi di daftar Harian maupun Urgent.
     const cari = await pool.query(
-      `SELECT id FROM kategori
-       WHERE LOWER(nama) = LOWER($1) AND tipe = 'keluar' AND nama <> $2`,
+      `SELECT id, nama, tipe, grup FROM kategori
+       WHERE LOWER(nama) = LOWER($1) AND nama <> $2`,
       [bersih, NAMA_KATEGORI_TOTAL]
     );
 
     if (cari.rowCount > 0) {
-      const hasil = await pool.query(
-        'UPDATE kategori SET grup = $1 WHERE id = $2 RETURNING id, nama, tipe, grup',
-        [grup, cari.rows[0].id]
-      );
-      return res.json(hasil.rows[0]);
+      return res.status(409).json({
+        pesan: `Kategori "${cari.rows[0].nama}" sudah ada.`,
+        duplikat: true,
+        kategori: cari.rows[0],
+      });
     }
 
     const buat = await pool.query(

@@ -14,6 +14,10 @@ const FORM_KOSONG = {
 };
 const FILTER_KOSONG = { tipe: 'semua', kategori: 'semua', dari: '', sampai: '' };
 const rp = (nilai) => `Rp ${Number(nilai || 0).toLocaleString('id-ID')}`;
+const hariIniIso = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
 
 async function ambilApi(path, opsi = {}) {
   const respons = await fetch(`${API_URL}${path}`, {
@@ -21,7 +25,12 @@ async function ambilApi(path, opsi = {}) {
     ...opsi,
   });
   const data = await respons.json().catch(() => ({}));
-  if (!respons.ok) throw new Error(data.pesan || 'Permintaan gagal');
+  if (!respons.ok) {
+    const error = new Error(data.pesan || 'Permintaan gagal');
+    error.status = respons.status;
+    error.data = data;
+    throw error;
+  }
   return data;
 }
 
@@ -38,7 +47,7 @@ const labelTanggal = (tgl) => {
     .toUpperCase();
 };
 
-export default function Transaksi({ bukaFormAwal, onFormDibuka }) {
+export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, onTransaksiAwalDipakai }) {
   const bulanIni = (() => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
@@ -57,7 +66,11 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka }) {
   const [idHapus, setIdHapus] = useState(null);
   const [notif, setNotif] = useState('');
   const [anggaran, setAnggaran] = useState(null);
+  const [infoHarian, setInfoHarian] = useState(null);
+  const [peringatanHarian, setPeringatanHarian] = useState('');
+  const [asalEdit, setAsalEdit] = useState(null);
   const inputKustomRef = useRef(null);
+  const inputNominalRef = useRef(null);
 
   function geserBulan(delta) {
     const [y, m] = bulanTerpilih.split('-').map(Number);
@@ -99,10 +112,34 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka }) {
   useEffect(() => {
     if (!bukaFormAwal) return;
     setIdEdit(null);
-    setForm(FORM_KOSONG);
+    setAsalEdit(null);
+    setPeringatanHarian('');
+    setForm({ ...FORM_KOSONG, tanggal: hariIniIso() });
     setTampilForm(true);
     if (onFormDibuka) onFormDibuka();
   }, [bukaFormAwal, onFormDibuka]);
+
+  // Alur dari Beranda: kategori baru langsung dipilih dan fokus ke nominal.
+  useEffect(() => {
+    if (!transaksiAwal || memuat) return;
+    const nama = transaksiAwal.kategori;
+    const pilihanUtama = pilihanKategori.includes(nama);
+    setIdEdit(null);
+    setAsalEdit(null);
+    setPeringatanHarian('');
+    setForm({
+      ...FORM_KOSONG,
+      kategori_pilihan: pilihanUtama ? nama : LAINNYA,
+      kategori_kustom: pilihanUtama ? '' : nama,
+      tipe: transaksiAwal.tipe || 'keluar',
+      tanggal: hariIniIso(),
+    });
+    setTampilForm(true);
+    if (onTransaksiAwalDipakai) onTransaksiAwalDipakai();
+    requestAnimationFrame(() => inputNominalRef.current?.focus());
+    // pilihanKategori mengikuti daftarKategori yang sudah dimuat.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [transaksiAwal, memuat, daftarKategori]);
 
   // Notifikasi singkat setelah aksi berhasil.
   useEffect(() => {
@@ -119,6 +156,19 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka }) {
       .catch(() => { if (!batal) setAnggaran(null); });
     return () => { batal = true; };
   }, [bulanTerpilih]);
+
+  // Ringkasan batas harian untuk tanggal yang sedang diisi (hanya pengeluaran).
+  useEffect(() => {
+    if (!tampilForm || form.tipe !== 'keluar' || !form.tanggal) {
+      setInfoHarian(null);
+      return undefined;
+    }
+    let batal = false;
+    ambilApi(`/api/anggaran/harian?tanggal=${form.tanggal}`)
+      .then((hasil) => { if (!batal) setInfoHarian(hasil); })
+      .catch(() => { if (!batal) setInfoHarian(null); });
+    return () => { batal = true; };
+  }, [tampilForm, form.tanggal, form.tipe]);
 
   async function muatUlang() {
     const [data, ringkasan] = await Promise.all([
@@ -145,7 +195,9 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka }) {
 
   function mulaiTambah() {
     setIdEdit(null);
-    setForm(FORM_KOSONG);
+    setAsalEdit(null);
+    setPeringatanHarian('');
+    setForm({ ...FORM_KOSONG, tanggal: hariIniIso() });
     setTampilForm(true);
   }
 
@@ -153,6 +205,8 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka }) {
     const nama = item.kategori_nama || '';
     const pilihanUtama = pilihanKategori.includes(nama);
     setIdEdit(item.id);
+    setAsalEdit({ tanggal: item.tanggal, tipe: item.tipe, nominal: item.nominal });
+    setPeringatanHarian('');
     setForm({
       kategori_pilihan: pilihanUtama ? nama : LAINNYA,
       kategori_kustom: pilihanUtama ? '' : nama,
@@ -179,6 +233,26 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka }) {
       setPesan('Nama kategori kustom wajib diisi');
       return;
     }
+    if (!form.tanggal) {
+      setPesan('Tanggal wajib diisi');
+      return;
+    }
+    if (form.tanggal > hariIniIso()) {
+      setPesan('Tanggal tidak boleh melebihi hari ini');
+      return;
+    }
+    if (kunciNominal) {
+      setPeringatanHarian(
+        `Batas harian ${rp(infoHarian?.batas_harian)} sudah tercapai. Pengeluaran tidak dapat disimpan; pemasukan tetap bisa dicatat.`
+      );
+      return;
+    }
+    if (form.tipe === 'keluar' && sisaHarian !== null && Number(form.nominal) > sisaHarian + 0.0001) {
+      setPeringatanHarian(
+        `Pengeluaran ditolak. Batas harian ${rp(infoHarian?.batas_harian)}, sisa ${rp(Math.max(0, sisaHarian))}.`
+      );
+      return;
+    }
 
     const payload = {
       kategori_nama: kategoriNama,
@@ -197,11 +271,19 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka }) {
       });
       setForm(FORM_KOSONG);
       setIdEdit(null);
+      setAsalEdit(null);
       setTampilForm(false);
       setNotif(pesanSukses);
       await muatUlang();
     } catch (error) {
-      setPesan(error.message);
+      if (error.status === 409) {
+        setPeringatanHarian(error.message);
+        ambilApi(`/api/anggaran/harian?tanggal=${form.tanggal}`)
+          .then(setInfoHarian)
+          .catch(() => {});
+      } else {
+        setPesan(error.message);
+      }
     }
   }
 
@@ -247,6 +329,22 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka }) {
   const totalMasuk = daftarBulan
     .filter((item) => item.tipe === 'masuk')
     .reduce((sum, item) => sum + Number(item.nominal), 0);
+
+  // Saat mengedit, nominal lama pada tanggal yang sama tidak dihitung dua kali.
+  const dikurangiEdit =
+    idEdit && asalEdit?.tipe === 'keluar' && asalEdit.tanggal === form.tanggal
+      ? Number(asalEdit.nominal)
+      : 0;
+  const terpakaiHarian =
+    infoHarian?.batas_harian != null
+      ? Math.max(0, Number(infoHarian.pengeluaran || 0) - dikurangiEdit)
+      : null;
+  const sisaHarian =
+    infoHarian?.batas_harian != null
+      ? Number(infoHarian.batas_harian) - terpakaiHarian
+      : null;
+  const kunciNominal =
+    form.tipe === 'keluar' && idEdit === null && sisaHarian !== null && sisaHarian <= 0;
 
   if (tampilForm) {
     return (
@@ -311,6 +409,7 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka }) {
           <label>
             Nominal
             <input
+              ref={inputNominalRef}
               name="nominal"
               type="number"
               min="1"
@@ -319,13 +418,44 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka }) {
               onChange={ubahForm}
               className="input-nominal"
               placeholder="0"
+              disabled={kunciNominal}
               required
             />
           </label>
 
+          {form.tipe === 'keluar' && infoHarian?.batas_harian != null && (
+            <div className={`info-batas-harian${kunciNominal ? ' penuh' : ''}`} role="status">
+              <div>
+                <span>Batas harian</span>
+                <strong>{rp(infoHarian.batas_harian)}</strong>
+              </div>
+              <div>
+                <span>Terpakai</span>
+                <strong>{rp(terpakaiHarian)}</strong>
+              </div>
+              <div>
+                <span>Sisa</span>
+                <strong className={kunciNominal ? 'teks-bahaya' : ''}>{rp(Math.max(0, sisaHarian))}</strong>
+              </div>
+              {kunciNominal && (
+                <p className="catatan-batas">
+                  Batas harian sudah tercapai. Nominal dikunci; pemasukan tetap bisa dicatat.
+                </p>
+              )}
+            </div>
+          )}
+
           <label>
             Tanggal
-            <input name="tanggal" type="date" value={form.tanggal} onChange={ubahForm} required />
+            <input
+              name="tanggal"
+              type="date"
+              value={form.tanggal}
+              onChange={ubahForm}
+              max={hariIniIso()}
+              required
+            />
+            <span className="bantuan-input">Tidak boleh melebihi hari ini.</span>
           </label>
 
           <label>
@@ -345,6 +475,24 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka }) {
         </div>
 
         {pesan && <p className="pesan">{pesan}</p>}
+
+        {peringatanHarian && (
+          <div className="modal-tutup" role="presentation" onClick={() => setPeringatanHarian('')}>
+            <div
+              className="modal-konfirmasi modal-peringatan"
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="judul-batas-harian"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <h3 id="judul-batas-harian">Batas harian tercapai</h3>
+              <p>{peringatanHarian}</p>
+              <div className="modal-aksi">
+                <button type="button" onClick={() => setPeringatanHarian('')}>Mengerti</button>
+              </div>
+            </div>
+          </div>
+        )}
       </section>
     );
   }
@@ -490,7 +638,7 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka }) {
         <div className="kolom-ringkas-transaksi">
           <div className="card card-soft ringkas-bulan">
             <p className="label-ringkasan">Total Pengeluaran Bulan Ini</p>
-            <p className="angka-ringkasan"><span className="rp">Rp</span> {Number(totalKeluar).toLocaleString('id-ID')}</p>
+            <p className="angka-ringkasan keluar"><span className="rp">Rp</span> {Number(totalKeluar).toLocaleString('id-ID')}</p>
             {anggaran?.batas != null && (
               <p className="catatan-ringkasan">
                 dari batas {rp(anggaran.batas)} · terpakai {Math.round((totalKeluar / anggaran.batas) * 100)}%

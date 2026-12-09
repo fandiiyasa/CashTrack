@@ -21,6 +21,16 @@ export async function pastikanSkema() {
      SELECT '__BATAS_TOTAL__', 'keluar', NULL
      WHERE NOT EXISTS (SELECT 1 FROM kategori WHERE nama = '__BATAS_TOTAL__')`
   );
+  // Batas harian disimpan per minggu (YYYY-Www); batas harian = batas mingguan / 7.
+  await pool.query(
+    `CREATE TABLE IF NOT EXISTS batas_harian (
+       id SERIAL PRIMARY KEY,
+       user_id INT REFERENCES users(id) ON DELETE CASCADE,
+       minggu CHAR(8) NOT NULL,
+       batas_mingguan NUMERIC(15,2) NOT NULL CHECK (batas_mingguan > 0),
+       UNIQUE (user_id, minggu)
+     )`
+  );
 }
 
 export default pool;

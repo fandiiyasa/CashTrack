@@ -49,6 +49,7 @@ export default function App() {
   const [pengaturan, setPengaturan] = useState(bacaPengaturan);
   const [jumlahNotif, setJumlahNotif] = useState(0);
   const [mintaTambah, setMintaTambah] = useState(false);
+  const [transaksiAwal, setTransaksiAwal] = useState(null);
 
   // Terapkan tema (termasuk mode "sistem") & tata letak ke <html>.
   useEffect(() => {
@@ -114,7 +115,15 @@ export default function App() {
 
   // Buka formulir transaksi baru langsung dari tombol di dashboard.
   function bukaTambahTransaksi() {
+    setTransaksiAwal(null);
     setMintaTambah(true);
+    bukaHalaman('transaksi');
+  }
+
+  // Setelah kategori ditambahkan, langsung isi nominal pengeluaran di form transaksi.
+  function bukaTransaksiDenganKategori(nama) {
+    setMintaTambah(false);
+    setTransaksiAwal({ kategori: nama, tipe: 'keluar', kunci: Date.now() });
     bukaHalaman('transaksi');
   }
 
@@ -128,6 +137,7 @@ export default function App() {
       setPengguna(null);
       setJumlahNotif(0);
       setMintaTambah(false);
+      setTransaksiAwal(null);
       bukaHalaman('beranda');
       setModeAuth('login');
     }
@@ -194,12 +204,15 @@ export default function App() {
               <Transaksi
                 bukaFormAwal={mintaTambah}
                 onFormDibuka={() => setMintaTambah(false)}
+                transaksiAwal={transaksiAwal}
+                onTransaksiAwalDipakai={() => setTransaksiAwal(null)}
               />
             ) : halaman === 'beranda' ? (
               <Beranda
                 pengguna={pengguna}
                 onKeDashboard={() => bukaHalaman('dashboard')}
                 onKeTransaksi={() => bukaHalaman('transaksi')}
+                onKeTransaksiBaru={bukaTransaksiDenganKategori}
                 onAlert={setJumlahNotif}
               />
             ) : halaman === 'pengaturan' ? (

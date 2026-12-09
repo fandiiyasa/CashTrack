@@ -14,6 +14,27 @@ function regenerasiSession(req) {
   });
 }
 
+const MASA_BERLAKU_CAPTCHA = 5 * 60 * 1000;
+
+// Captcha aritmetika sederhana: soal disimpan di session, bukan di cookie.
+function buatCaptcha(req) {
+  const a = 1 + Math.floor(Math.random() * 9);
+  const b = 1 + Math.floor(Math.random() * 9);
+  req.session.captcha = {
+    jawaban: a + b,
+    kedaluwarsa: Date.now() + MASA_BERLAKU_CAPTCHA,
+  };
+  return `${a} + ${b}`;
+}
+
+// GET /api/auth/captcha — buat soal baru untuk halaman login.
+router.get('/captcha', (req, res) => {
+  res.json({
+    pertanyaan: buatCaptcha(req),
+    masa_berlaku: Math.round(MASA_BERLAKU_CAPTCHA / 1000),
+  });
+});
+
 // POST /api/auth/register — membuat pengguna baru dengan password ter-hash.
 router.post('/register', async (req, res) => {
   const { nama, email, password } = req.body || {};
@@ -51,9 +72,19 @@ router.post('/register', async (req, res) => {
 
 // POST /api/auth/login — membandingkan password dengan hash bcrypt.
 router.post('/login', async (req, res) => {
-  const { email, password } = req.body || {};
+  const { email, password, captcha } = req.body || {};
   if (!email || !password) {
     return res.status(400).json({ pesan: 'email dan password wajib diisi' });
+  }
+
+  // Captcha sekali pakai: selalu dihapus setelah diperiksa agar tidak bisa diulang.
+  const dataCaptcha = req.session.captcha;
+  delete req.session.captcha;
+  if (!dataCaptcha || Date.now() > dataCaptcha.kedaluwarsa) {
+    return res.status(400).json({ pesan: 'Captcha sudah kedaluwarsa. Muat ulang captcha.' });
+  }
+  if (Number(captcha) !== dataCaptcha.jawaban) {
+    return res.status(400).json({ pesan: 'Jawaban captcha salah. Coba lagi.' });
   }
 
   try {

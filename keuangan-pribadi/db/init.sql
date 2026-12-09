@@ -40,6 +40,16 @@ CREATE TABLE anggaran (
   UNIQUE (user_id, kategori_id, bulan)
 );
 
+-- Batas harian: pengguna hanya mengisi batas per minggu (format minggu: YYYY-Www).
+-- Batas harian yang dipakai untuk menolak pengeluaran = batas_mingguan / 7.
+CREATE TABLE batas_harian (
+  id SERIAL PRIMARY KEY,
+  user_id INT REFERENCES users(id) ON DELETE CASCADE,
+  minggu CHAR(8) NOT NULL,
+  batas_mingguan NUMERIC(15,2) NOT NULL CHECK (batas_mingguan > 0),
+  UNIQUE (user_id, minggu)
+);
+
 -- Kategori awal yang siap dipakai semua pengguna.
 INSERT INTO kategori (nama, tipe, grup) VALUES
   ('Gaji', 'masuk', NULL), ('Uang Saku', 'masuk', NULL),

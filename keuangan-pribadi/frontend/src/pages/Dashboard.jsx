@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import BatasTotal from '../components/BatasTotal.jsx';
+import BatasHarian from '../components/BatasHarian.jsx';
 import UnduhLaporan from '../components/UnduhLaporan.jsx';
 import { warnaIkon } from '../utils/warnaKategori.js';
 import { unduhLaporanPdf } from '../utils/unduhLaporan.js';
@@ -303,6 +304,7 @@ export default function Dashboard({ onKeTransaksi, onTambah, onAlert }) {
         </div>
 
         <BatasTotal bulan={bulanTerpilih} onSimpan={tanganiPerubahanBatas} />
+        <BatasHarian />
 
         <div className="card grafik-card">
           <div className="judul-halaman">
@@ -460,6 +462,7 @@ export default function Dashboard({ onKeTransaksi, onTambah, onAlert }) {
         </div>
 
         <BatasTotal bulan={bulanTerpilih} onSimpan={tanganiPerubahanBatas} />
+        <BatasHarian />
 
         <div className="card desk-kartu">
           <div className="desk-kepala">

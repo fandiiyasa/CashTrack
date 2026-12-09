@@ -19,7 +19,7 @@ function labelSaldo() {
   return `SALDO ${bulan} ${d.getFullYear()}`;
 }
 
-export default function Beranda({ pengguna, onKeDashboard, onKeTransaksi, onAlert }) {
+export default function Beranda({ pengguna, onKeDashboard, onKeTransaksi, onKeTransaksiBaru, onAlert }) {
   const [grup, setGrup] = useState('Harian');
   const [namaKategori, setNamaKategori] = useState('');
   const [daftarKategori, setDaftarKategori] = useState([]);
@@ -31,6 +31,7 @@ export default function Beranda({ pengguna, onKeDashboard, onKeTransaksi, onAler
   const [menyimpan, setMenyimpan] = useState(false);
   const [menghapusId, setMenghapusId] = useState(null);
   const [konfirmasiHapus, setKonfirmasiHapus] = useState(null);
+  const [duplikat, setDuplikat] = useState(null);
   const [mengunduh, setMengunduh] = useState(false);
 
   const bulanBerjalan = (() => {
@@ -72,17 +73,32 @@ export default function Beranda({ pengguna, onKeDashboard, onKeTransaksi, onAler
     }
 
     setMenyimpan(true);
+    setPesan('');
+    setDuplikat(null);
     try {
-      const hasil = await fetch(`${API_URL}/api/kategori`, {
+      const respons = await fetch(`${API_URL}/api/kategori`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ nama: namaBaru, grup: grupTujuan }),
-      }).then(bacaJson);
+      });
+      const hasil = await respons.json().catch(() => ({}));
+
+      if (!respons.ok) {
+        // Kategori dengan nama sama (tanpa beda huruf besar/kecil) tidak boleh
+        // masuk ke daftar Harian maupun Urgent; tampilkan pop-up.
+        if (respons.status === 409) {
+          setDuplikat(hasil.pesan || `Kategori "${namaBaru}" sudah ada.`);
+          return;
+        }
+        throw new Error(hasil.pesan || 'Permintaan gagal');
+      }
 
       setNamaKategori('');
       await muatKategori();
       setSukses(pesanSukses(hasil.nama));
+      // Langsung arahkan ke input nominal pengeluaran dengan kategori terpilih.
+      if (onKeTransaksiBaru) onKeTransaksiBaru(hasil.nama);
     } catch (error) {
       setPesan(error.message);
     } finally {
@@ -464,6 +480,27 @@ export default function Beranda({ pengguna, onKeDashboard, onKeTransaksi, onAler
           </div>
         </div>
       </div>
+
+      {duplikat && (
+        <div className="modal-tutup" role="presentation" onClick={() => setDuplikat(null)}>
+          <div
+            className="modal-konfirmasi modal-peringatan"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="judul-duplikat"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <h3 id="judul-duplikat">Kategori sudah ada</h3>
+            <p>{duplikat}</p>
+            <p style={{ marginTop: 8, fontSize: 12, color: 'var(--gray)' }}>
+              Gunakan nama lain atau pilih kategori yang sudah ada dari daftar.
+            </p>
+            <div className="modal-aksi">
+              <button type="button" onClick={() => setDuplikat(null)}>Mengerti</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {konfirmasiHapus && (
         <div className="modal-tutup" role="presentation" onClick={() => setKonfirmasiHapus(null)}>

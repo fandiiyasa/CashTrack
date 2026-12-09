@@ -383,6 +383,11 @@ button.lime {
   border: 0;
 }
 
+[data-tema='gelap'] .card-soft {
+  background: #202a1a;
+  border: 1px solid var(--border);
+}
+
 .kartu {
   display: grid;
   gap: 6px;
@@ -1359,7 +1364,19 @@ button.lime {
 }
 
 .rincian-nominal .nominal.keluar {
-  color: var(--ink);
+  color: var(--red);
+}
+
+[data-tema='gelap'] .rincian-nominal .nominal.keluar {
+  color: #f87171;
+}
+
+.angka-ringkasan.keluar {
+  color: var(--red) !important;
+}
+
+[data-tema='gelap'] .angka-ringkasan.keluar {
+  color: #f87171 !important;
 }
 
 .aksi-transaksi {
@@ -1394,7 +1411,7 @@ button.lime {
 
 .angka-ringkasan .rp {
   font-size: 0.72em;
-  color: var(--gray);
+  color: var(--gray2);
 }
 
 .angka-ringkasan.hijau {
@@ -3271,4 +3288,74 @@ button.lime {
 
 .batas-total .teks-peringatan {
   color: #8a4b00;
+}
+
+/* Captcha login */
+.captcha-baris {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+.captcha-soal {
+  min-width: 92px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--lime-pale);
+  color: var(--green-dark);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  border: 1px solid var(--border);
+}
+.captcha-baris button {
+  width: 46px;
+  min-width: 46px;
+  padding: 12px 0;
+  font-size: 18px;
+  line-height: 1;
+}
+[data-tema='gelap'] .captcha-soal {
+  background: #26351a;
+  color: var(--lime-soft);
+}
+
+/* Batas harian */
+.batas-harian { gap: 12px; }
+.batas-harian-kepala { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.batas-harian-kepala h3 { margin: 8px 0 0; font-size: 16px; }
+.batas-harian .sub { margin: 4px 0 0; font-size: 11px; color: var(--gray); }
+.batas-harian-edit { width: auto; padding: 8px 14px; font-size: 11px; }
+.batas-harian-angka { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.batas-harian-angka > div { padding: 12px; border-radius: 14px; background: var(--soft); border: 1px solid var(--border); display: grid; gap: 4px; }
+.batas-harian-angka span { font-size: 10px; color: var(--gray); }
+.batas-harian-angka strong { font-size: 14px; color: var(--ink); word-break: break-word; }
+.catatan-batas-harian { margin: 0; font-size: 11px; color: var(--gray2); line-height: 1.5; }
+.bantuan-input { font-size: 10px; color: var(--gray); font-weight: 500; }
+
+/* Info batas harian di form transaksi */
+.info-batas-harian {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--soft);
+  border: 1px solid var(--border);
+}
+.info-batas-harian > div { display: grid; gap: 2px; min-width: 0; }
+.info-batas-harian span { font-size: 10px; color: var(--gray); }
+.info-batas-harian strong { font-size: 12px; color: var(--ink); word-break: break-word; }
+.info-batas-harian.penuh { background: #fdecec; border-color: rgba(229,72,77,.25); }
+.info-batas-harian .catatan-batas { grid-column: 1 / -1; margin: 2px 0 0; font-size: 11px; color: #b42318; font-weight: 600; line-height: 1.5; }
+[data-tema='gelap'] .info-batas-harian.penuh { background: #3a1f1f; border-color: rgba(255,180,173,.25); }
+[data-tema='gelap'] .info-batas-harian .catatan-batas { color: #ffb4ad; }
+
+/* Form disabled / modal peringatan */
+.form input:disabled, .form select:disabled { opacity: .65; cursor: not-allowed; }
+.modal-peringatan .modal-aksi button { background: var(--btn-bg); color: var(--btn-fg); border: 0; }
+@media (max-width: 420px) {
+  .captcha-baris { grid-template-columns: 1fr auto; }
+  .captcha-soal { grid-column: 1 / -1; }
+  .info-batas-harian { grid-template-columns: 1fr; }
 }
