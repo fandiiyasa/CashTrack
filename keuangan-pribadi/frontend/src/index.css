@@ -3969,3 +3969,10 @@ textarea,
 .teks-konfirmasi {
   font-size: var(--text-xs);
 }
+
+/* Kolom utama transaksi (mobile & tablet): beri jarak antar blok agar tidak menempel */
+.kolom-utama-transaksi {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+}
