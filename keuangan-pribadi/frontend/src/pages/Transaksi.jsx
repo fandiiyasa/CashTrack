@@ -4,7 +4,7 @@ import { kelasWarnaIkon } from '../utils/warnaKategori.js';
 
 const API_URL = '';
 const KATEGORI_UTAMA = ['Makan', 'Jajan', 'Belanja Harian', 'Hiburan', 'Kebutuhan Urgent', 'Transportasi'];
-const LAINNYA = 'Lainnya (Tulis Sendiri...)';
+const LAINNYA = 'Lainnya (tulis sendiri…)';
 const FORM_KOSONG = {
   kategori_pilihan: '',
   kategori_kustom: '',
@@ -404,8 +404,10 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
                 type="text"
                 value={form.kategori_kustom}
                 onChange={ubahForm}
-                placeholder="Masukkan nama kategori..."
+                placeholder="Masukkan nama kategori…"
                 maxLength={50}
+                autoComplete="off"
+                spellCheck={false}
                 required
               />
             </label>
@@ -417,6 +419,8 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
               ref={inputNominalRef}
               name="nominal"
               type="number"
+              inputMode="decimal"
+              autoComplete="off"
               min="1"
               step="0.01"
               value={form.nominal}
@@ -455,6 +459,7 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
             <input
               name="tanggal"
               type="date"
+              autoComplete="off"
               value={form.tanggal}
               onChange={ubahForm}
               max={hariIniIso()}
@@ -465,7 +470,7 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
 
           <label>
             Catatan
-            <input name="catatan" type="text" value={form.catatan} onChange={ubahForm} placeholder="Makan siang" />
+            <input name="catatan" type="text" autoComplete="off" value={form.catatan} onChange={ubahForm} placeholder="Makan siang" />
           </label>
 
           <button type="submit">{idEdit ? 'Simpan Perubahan' : 'Simpan Transaksi'}</button>
@@ -506,7 +511,7 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
             type="search"
             name="cari"
             aria-label="Cari transaksi"
-            placeholder="Cari transaksi..."
+            placeholder="Cari transaksi…"
             value={cari}
             onChange={(e) => setCari(e.target.value)}
           />
@@ -553,6 +558,8 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
                 Dari
                 <input
                   type="date"
+                  name="filter_dari"
+                  autoComplete="off"
                   value={filter.dari}
                   max={filter.sampai || undefined}
                   onChange={(e) => setFilter({ ...filter, dari: e.target.value })}
@@ -562,6 +569,8 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
                 Sampai
                 <input
                   type="date"
+                  name="filter_sampai"
+                  autoComplete="off"
                   value={filter.sampai}
                   min={filter.dari || undefined}
                   onChange={(e) => setFilter({ ...filter, sampai: e.target.value })}
@@ -581,7 +590,7 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
         </div>
 
         {memuat ? (
-          <p>Memuat transaksi...</p>
+          <p>Memuat transaksi…</p>
         ) : (
           <>
             {tanggalUrut.map((tgl) => (

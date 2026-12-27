@@ -168,7 +168,7 @@ export default function Beranda({ pengguna, onKeDashboard, onKeTransaksi, onKeTr
               }}
               aria-label={`Hapus kategori ${item.nama}`}
             >
-              {menghapusId === item.id ? '...' : 'Hapus'}
+              {menghapusId === item.id ? '…' : 'Hapus'}
             </button>
           </li>
         ))}
@@ -275,17 +275,19 @@ export default function Beranda({ pengguna, onKeDashboard, onKeTransaksi, onKeTr
               Nama kategori untuk grup {grup}
               <input
                 type="text"
+                name="nama_kategori"
                 value={namaKategori}
                 onChange={(event) => setNamaKategori(event.target.value)}
                 placeholder="Mis. Kesehatan"
                 maxLength={50}
                 autoComplete="off"
+                spellCheck={false}
                 required
               />
             </label>
 
             <button type="submit" disabled={menyimpan}>
-              {menyimpan ? 'Menyimpan...' : 'Simpan Kategori'}
+              {menyimpan ? 'Menyimpan…' : 'Simpan Kategori'}
             </button>
           </form>
 
@@ -293,7 +295,7 @@ export default function Beranda({ pengguna, onKeDashboard, onKeTransaksi, onKeTr
           {sukses && <p className="status-aman" role="status">{sukses}</p>}
 
           {memuat ? (
-            <p>Memuat kategori...</p>
+            <p>Memuat kategori…</p>
           ) : (
             <div className="grup-kategori">
               {GRUP.map((namaGrup) => {
@@ -427,7 +429,7 @@ export default function Beranda({ pengguna, onKeDashboard, onKeTransaksi, onKeTr
                 autoComplete="off"
               />
               <button type="submit" className="lime" disabled={menyimpan}>
-                {menyimpan ? 'Menyimpan...' : '+ Tambah kategori'}
+                {menyimpan ? 'Menyimpan…' : '+ Tambah kategori'}
               </button>
             </form>
             {pesan && <p className="pesan" role="alert">{pesan}</p>}
@@ -436,7 +438,7 @@ export default function Beranda({ pengguna, onKeDashboard, onKeTransaksi, onKeTr
             <p className="label-kecil">Kategori pengeluaran</p>
             <div className="daftar-kategori-desk">
               {memuat ? (
-                <p className="kartu-kosong">Memuat kategori...</p>
+                <p className="kartu-kosong">Memuat kategori…</p>
               ) : kategoriKeluar.length === 0 ? (
                 <p className="kartu-kosong">Belum ada kategori.</p>
               ) : (
@@ -485,7 +487,7 @@ export default function Beranda({ pengguna, onKeDashboard, onKeTransaksi, onKeTr
             </div>
             <p className="label-kecil">{batas ? `${persenBatas}% terpakai` : 'Tentukan batas di dashboard'}</p>
             <button type="button" className="unduh-desk" onClick={unduh} disabled={mengunduh}>
-              {mengunduh ? 'Menyiapkan...' : 'Unduh laporan PDF ↓'}
+              {mengunduh ? 'Menyiapkan…' : 'Unduh laporan PDF ↓'}
             </button>
           </div>
         </div>

@@ -66,6 +66,9 @@ export default function App() {
     const terapkanTema = () => {
       const gelap = pengaturan.tema === 'gelap' || (pengaturan.tema === 'sistem' && media.matches);
       document.documentElement.dataset.tema = gelap ? 'gelap' : 'terang';
+      document
+        .querySelector('meta[name="theme-color"]')
+        ?.setAttribute('content', gelap ? '#0f110f' : '#e5e5e3');
     };
     terapkanTema();
     if (pengaturan.tema !== 'sistem') return undefined;
@@ -174,7 +177,7 @@ export default function App() {
   if (memuat) {
     return (
       <div className="app app-auth">
-        <p>Memuat aplikasi...</p>
+        <p>Memuat aplikasi…</p>
       </div>
     );
   }

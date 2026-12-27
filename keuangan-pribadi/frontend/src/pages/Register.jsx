@@ -73,6 +73,8 @@ export default function Register({ onLogin, onSwitchToLogin }) {
             Nama lengkap
             <input
               type="text"
+              name="nama"
+              autoComplete="name"
               value={nama}
               onChange={(event) => setNama(event.target.value)}
               placeholder="Nama lengkap"
@@ -83,6 +85,11 @@ export default function Register({ onLogin, onSwitchToLogin }) {
             Email
             <input
               type="email"
+              name="email"
+              inputMode="email"
+              autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               placeholder="nama@example.com"
@@ -93,6 +100,8 @@ export default function Register({ onLogin, onSwitchToLogin }) {
             Kata sandi
             <input
               type="password"
+              name="password"
+              autoComplete="new-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               placeholder="Minimal 6 karakter"
@@ -103,6 +112,8 @@ export default function Register({ onLogin, onSwitchToLogin }) {
             Konfirmasi kata sandi
             <input
               type="password"
+              name="konfirmasi_password"
+              autoComplete="new-password"
               value={konfirmasi}
               onChange={(event) => setKonfirmasi(event.target.value)}
               placeholder="Ulangi password"
@@ -111,7 +122,7 @@ export default function Register({ onLogin, onSwitchToLogin }) {
           </label>
           <p className="bantuan-input">Password minimal 6 karakter</p>
           <button type="submit" disabled={memuat}>
-            {memuat ? 'Memproses...' : 'Buat akun →'}
+            {memuat ? 'Memproses…' : 'Buat akun →'}
           </button>
           <p className="auth-syarat">
             Dengan mendaftar, kamu menyetujui Syarat Layanan dan Kebijakan Privasi CashTrack.

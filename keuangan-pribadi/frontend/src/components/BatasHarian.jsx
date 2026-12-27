@@ -73,7 +73,7 @@ export default function BatasHarian({ onSimpan }) {
   if (memuat) {
     return (
       <section className="card batas-harian">
-        <p>Memuat batas harian...</p>
+        <p>Memuat batas harian…</p>
       </section>
     );
   }

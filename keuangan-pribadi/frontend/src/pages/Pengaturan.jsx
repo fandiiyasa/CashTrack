@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import Modal from '../components/Modal.jsx';
 import { useTataLetakAktif } from '../utils/tataLetak.js';
 
 const inisialDari = (nama) =>
@@ -47,16 +48,7 @@ function Saklar({ aktif, label, onUbah }) {
 
 export default function Pengaturan({ pengguna, pengaturan, onUbah, onLogout }) {
   const tataLetak = useTataLetakAktif();
-  const [info, setInfo] = useState('');
-  const waktuInfo = useRef(null);
-
-  useEffect(() => () => clearTimeout(waktuInfo.current), []);
-
-  function beriInfo(pesan) {
-    setInfo(pesan);
-    clearTimeout(waktuInfo.current);
-    waktuInfo.current = setTimeout(() => setInfo(''), 3000);
-  }
+  const [konfirmasiKeluar, setKonfirmasiKeluar] = useState(false);
 
   const opsiTema = [
     { nilai: 'terang', label: 'Terang' },
@@ -69,6 +61,11 @@ export default function Pengaturan({ pengguna, pengaturan, onUbah, onLogout }) {
     { nilai: 'mobile', label: 'Mobile' },
     { nilai: 'desktop', label: 'Desktop' },
   ];
+
+  function keluar() {
+    setKonfirmasiKeluar(false);
+    onLogout();
+  }
 
   return (
     <section className="halaman halaman-pengaturan">
@@ -118,6 +115,20 @@ export default function Pengaturan({ pengguna, pengaturan, onUbah, onLogout }) {
               label="Tata letak"
             />
           </div>
+
+          <div className="pengaturan-garis" />
+
+          <div className="pengaturan-baris pengaturan-saklar">
+            <div className="pengaturan-label">
+              <strong>Pengingat mencatat</strong>
+              <span>Notifikasi tiap malam pukul 20.00.</span>
+            </div>
+            <Saklar
+              aktif={pengaturan.pengingat !== false}
+              label="Pengingat mencatat"
+              onUbah={(pengingat) => onUbah({ pengingat })}
+            />
+          </div>
         </div>
 
         <div className="card tentang-card">
@@ -133,7 +144,7 @@ export default function Pengaturan({ pengguna, pengaturan, onUbah, onLogout }) {
           </div>
         </div>
 
-        <button type="button" className="keluar-akun" onClick={onLogout}>
+        <button type="button" className="keluar-akun" onClick={() => setKonfirmasiKeluar(true)}>
           Keluar akun
         </button>
       </div>
@@ -146,11 +157,7 @@ export default function Pengaturan({ pengguna, pengaturan, onUbah, onLogout }) {
           <div className="card profil-desk">
             <div className="desk-kepala">
               <h3>Profil</h3>
-              <button
-                type="button"
-                className="tautan"
-                onClick={() => beriInfo('Ubah foto profil belum tersedia di versi ini.')}
-              >
+              <button type="button" className="tautan" disabled title="Belum tersedia di versi ini">
                 Ubah foto
               </button>
             </div>
@@ -178,11 +185,7 @@ export default function Pengaturan({ pengguna, pengaturan, onUbah, onLogout }) {
             </div>
 
             <div className="profil-aksi">
-              <button
-                type="button"
-                className="simpan-desk"
-                onClick={() => beriInfo('Ubah profil belum tersedia di versi ini.')}
-              >
+              <button type="button" className="simpan-desk" disabled title="Belum tersedia di versi ini">
                 Simpan perubahan
               </button>
               <span>Ubah data akun belum tersedia.</span>
@@ -249,13 +252,7 @@ export default function Pengaturan({ pengguna, pengaturan, onUbah, onLogout }) {
                 <strong>Kata sandi</strong>
                 <span>Kelola kata sandi akun kamu.</span>
               </div>
-              <button
-                type="button"
-                className="tautan"
-                onClick={() => beriInfo('Ubah kata sandi belum tersedia di versi ini.')}
-              >
-                Ubah
-              </button>
+              <span className="segera-teks">Belum tersedia</span>
             </div>
 
             <div className="pengaturan-garis" />
@@ -265,13 +262,7 @@ export default function Pengaturan({ pengguna, pengaturan, onUbah, onLogout }) {
                 <strong>Sesi aktif</strong>
                 <span>Sesi ini aktif di perangkat ini.</span>
               </div>
-              <button
-                type="button"
-                className="tautan"
-                onClick={() => beriInfo('Kelola sesi belum tersedia di versi ini.')}
-              >
-                Kelola
-              </button>
+              <span className="segera-teks">Belum tersedia</span>
             </div>
 
             <div className="pengaturan-garis" />
@@ -289,12 +280,8 @@ export default function Pengaturan({ pengguna, pengaturan, onUbah, onLogout }) {
             <span className="bantuan-bintang" aria-hidden="true" />
             <h3>Butuh bantuan?</h3>
             <p>Panduan cepat dan kontak dukungan.</p>
-            <button
-              type="button"
-              className="lime"
-              onClick={() => beriInfo('Pusat bantuan belum tersedia di versi ini.')}
-            >
-              Buka pusat bantuan →
+            <button type="button" className="lime" disabled title="Belum tersedia di versi ini">
+              Pusat bantuan segera hadir
             </button>
           </div>
 
@@ -302,27 +289,19 @@ export default function Pengaturan({ pengguna, pengaturan, onUbah, onLogout }) {
             <h3>Tentang CashTrack</h3>
             <p className="sub-kartu">Versi 1.0.0 · Desember 2026</p>
 
-            <button
-              type="button"
-              className="tentang-tautan"
-              onClick={() => beriInfo('Syarat & kebijakan privasi belum tersedia di versi ini.')}
-            >
+            <div className="tentang-tautan tentang-segera">
               <span>Syarat &amp; kebijakan privasi</span>
-              <span aria-hidden="true">›</span>
-            </button>
+              <span className="tag-segera">Segera</span>
+            </div>
 
             <div className="pengaturan-garis" />
 
-            <button
-              type="button"
-              className="tentang-tautan"
-              onClick={() => beriInfo('Panduan penggunaan belum tersedia di versi ini.')}
-            >
+            <div className="tentang-tautan tentang-segera">
               <span>Panduan penggunaan</span>
-              <span aria-hidden="true">›</span>
-            </button>
+              <span className="tag-segera">Segera</span>
+            </div>
 
-            <button type="button" className="keluar-desk" onClick={onLogout}>
+            <button type="button" className="keluar-desk" onClick={() => setKonfirmasiKeluar(true)}>
               Keluar akun
             </button>
           </div>
@@ -330,7 +309,20 @@ export default function Pengaturan({ pengguna, pengaturan, onUbah, onLogout }) {
       </div>
       )}
 
-      {info && <p className="toast" role="status">{info}</p>}
+      {konfirmasiKeluar && (
+        <Modal judulId="judul-keluar" onTutup={() => setKonfirmasiKeluar(false)}>
+          <h3 id="judul-keluar">Keluar dari akun?</h3>
+          <p>Kamu perlu masuk lagi untuk melihat catatan keuanganmu.</p>
+          <div className="modal-aksi">
+            <button type="button" data-fokus-awal onClick={() => setKonfirmasiKeluar(false)}>
+              Batal
+            </button>
+            <button type="button" className="modal-hapus" onClick={keluar}>
+              Keluar
+            </button>
+          </div>
+        </Modal>
+      )}
     </section>
   );
 }

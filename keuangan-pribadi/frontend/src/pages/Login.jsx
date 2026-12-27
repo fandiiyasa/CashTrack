@@ -99,6 +99,11 @@ export default function Login({ onLogin, onSwitchToRegister }) {
             Email
             <input
               type="email"
+              name="email"
+              inputMode="email"
+              autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               placeholder="nama@example.com"
@@ -109,6 +114,8 @@ export default function Login({ onLogin, onSwitchToRegister }) {
             Kata sandi
             <input
               type="password"
+              name="password"
+              autoComplete="current-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               placeholder="••••••••"
@@ -120,10 +127,11 @@ export default function Login({ onLogin, onSwitchToRegister }) {
             Verifikasi captcha
             <div className="captcha-baris">
               <span className="captcha-soal" aria-live="polite">
-                {captchaMemuat ? 'Memuat...' : captchaSoal ? `${captchaSoal} = ?` : '—'}
+                {captchaMemuat ? 'Memuat…' : captchaSoal ? `${captchaSoal} = ?` : '—'}
               </span>
               <input
                 type="text"
+                name="captcha"
                 inputMode="numeric"
                 pattern="[0-9]*"
                 value={captchaJawab}
@@ -146,7 +154,7 @@ export default function Login({ onLogin, onSwitchToRegister }) {
             </div>
           </label>
           <button type="submit" disabled={memuat || !captchaSoal}>
-            {memuat ? 'Memproses...' : 'Masuk →'}
+            {memuat ? 'Memproses…' : 'Masuk →'}
           </button>
           <p className="auth-syarat">
             Dengan masuk, kamu menyetujui Syarat Layanan dan Kebijakan Privasi CashTrack.

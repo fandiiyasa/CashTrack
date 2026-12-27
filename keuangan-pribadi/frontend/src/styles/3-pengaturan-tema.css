@@ -1,0 +1,204 @@
+/* ===== Pengaturan ===== */
+.halaman-pengaturan {
+  gap: 16px;
+}
+
+.profil-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.avatar-besar {
+  width: 52px;
+  height: 52px;
+  font-size: 17px;
+}
+
+.profil-info {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.profil-info strong {
+  font-size: 14px;
+}
+
+.profil-info span {
+  font-size: 11px;
+  color: var(--gray);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pengaturan-baris {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.pengaturan-label {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pengaturan-label strong {
+  font-size: 12px;
+}
+
+.pengaturan-label span {
+  font-size: 10px;
+  color: var(--gray);
+}
+
+.pengaturan-baris .toggle {
+  width: 210px;
+}
+
+.pengaturan-baris .toggle button {
+  padding: 8px 6px;
+  font-size: 10px;
+}
+
+.pengaturan-garis {
+  height: 1px;
+  margin: 14px 0 0;
+  background: var(--border);
+}
+
+.pengaturan-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 0;
+  font-size: 12px;
+}
+
+.pengaturan-info span {
+  color: var(--gray);
+}
+
+.pengaturan-info strong {
+  font-weight: 600;
+  text-align: right;
+}
+
+.keluar-akun {
+  width: 100%;
+  background: #fdecec;
+  color: var(--red);
+  border: 1px solid transparent;
+  font-size: 12px;
+}
+
+[data-tema='gelap'] .keluar-akun {
+  background: #3a1f1f;
+}
+
+/* ===== Tema gelap ===== */
+[data-tema='gelap'] {
+  --page: #0f110f;
+  --bg: #141614;
+  --card: #1c1f1c;
+  --btn-bg: #c8f65e;
+  --btn-fg: #173d0e;
+  --ink: #f1f3ee;
+  --gray: #9aa095;
+  --gray2: #cbd0c6;
+  --border: #2c322b;
+  --input: #242823;
+  --soft: #20241f;
+  --warning: #fbbf24;
+  --green: #5ccf72;
+  --red: #ff8a8a;
+  --focus-ring: #c8f65e;
+  --lime-soft: #b9e657;
+  --lime-pale: #26351a;
+  --grup-lainnya: #6b7167;
+  --grup-sisa: #2c322b;
+  --shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+
+[data-tema='gelap'] .toggle button.active {
+  background: var(--lime);
+  color: var(--green-dark);
+}
+
+[data-tema='gelap'] .alert {
+  background: #3a1f1f;
+  color: #ffb4ad;
+}
+
+/* Teks status di kartu gelap: hijau terang, kecuali di kartu lime. */
+[data-tema='gelap'] .teks-aman {
+  color: var(--green);
+}
+
+[data-tema='gelap'] .batas-total .teks-aman {
+  color: var(--green-dark);
+}
+
+[data-tema='gelap'] .teks-bahaya {
+  color: #ffb4ab;
+}
+
+[data-tema='gelap'] .batas-total .teks-bahaya {
+  color: #b42318;
+}
+
+[data-tema='gelap'] .notif-badge,
+[data-tema='gelap'] .modal-aksi .modal-hapus {
+  color: #1a0c0c;
+}
+
+[data-tema='gelap'] .form input::placeholder,
+[data-tema='gelap'] .search-bar input::placeholder {
+  color: #8f968b;
+}
+
+[data-tema='gelap'] button.secondary {
+  background: var(--input);
+}
+
+[data-tema='gelap'] .chip-white {
+  color: var(--green-dark);
+}
+
+/* Chip tetap terbaca di kartu gelap. */
+[data-tema='gelap'] .chip-lime {
+  color: var(--lime-soft);
+}
+
+[data-tema='gelap'] .chip-merah {
+  background: #3a1f1f;
+  color: #ffb4ab;
+}
+
+[data-tema='gelap'] .auth-badge {
+  background: var(--lime-pale);
+  color: var(--lime-soft);
+}
+
+/* Kartu batas selalu lime, jadi teks di dalamnya tetap hijau gelap. */
+[data-tema='gelap'] .batas-total p {
+  color: rgba(23, 61, 14, 0.78) !important;
+}
+
+[data-tema='gelap'] .batas-total .form input {
+  color: #173d0e;
+}
+
+[data-tema='gelap'] .batas-total .form input::placeholder {
+  color: rgba(23, 61, 14, 0.45);
+}

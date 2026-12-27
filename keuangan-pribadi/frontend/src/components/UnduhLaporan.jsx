@@ -64,10 +64,10 @@ export default function UnduhLaporan({ bulan }) {
         <div className="baris-unduh">
           <label>
             Bulan
-            <input type="month" value={bulan} readOnly />
+            <input type="month" name="bulan_laporan" value={bulan} readOnly />
           </label>
           <button type="button" onClick={unduhBulanan} disabled={memuatBulanan}>
-            {memuatBulanan ? 'Menyiapkan...' : 'Unduh Bulanan'}
+            {memuatBulanan ? 'Menyiapkan…' : 'Unduh Bulanan'}
           </button>
         </div>
         <div className="baris-unduh">
@@ -75,12 +75,13 @@ export default function UnduhLaporan({ bulan }) {
             Minggu
             <input
               type="week"
+              name="minggu_laporan"
               value={minggu}
               onChange={(event) => setMinggu(event.target.value)}
             />
           </label>
           <button type="button" onClick={unduhMingguan} disabled={memuatMingguan}>
-            {memuatMingguan ? 'Menyiapkan...' : 'Unduh Mingguan'}
+            {memuatMingguan ? 'Menyiapkan…' : 'Unduh Mingguan'}
           </button>
         </div>
       </div>

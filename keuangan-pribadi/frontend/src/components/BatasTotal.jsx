@@ -70,7 +70,7 @@ export default function BatasTotal({ bulan, onBatas, onSimpan }) {
   if (memuat) {
     return (
       <section className="batas-total">
-        <p>Memuat batas total...</p>
+        <p>Memuat batas total…</p>
       </section>
     );
   }

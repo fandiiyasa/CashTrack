@@ -4,6 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#E5E5E3" />
+    <meta
+      name="description"
+      content="CashTrack — catat pemasukan, pengeluaran, anggaran bulanan, dan batas harian dalam satu tempat."
+    />
     <title>CashTrack · Keuangan Pribadi</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,8 +20,10 @@
       try {
         var p = JSON.parse(localStorage.getItem('cashtrack-pengaturan') || '{}');
         var sistemGelap = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        document.documentElement.dataset.tema =
-          p.tema === 'gelap' || (p.tema === 'sistem' && sistemGelap) ? 'gelap' : 'terang';
+        var gelap = p.tema === 'gelap' || (p.tema === 'sistem' && sistemGelap);
+        document.documentElement.dataset.tema = gelap ? 'gelap' : 'terang';
+        var metaTema = document.querySelector('meta[name="theme-color"]');
+        if (metaTema) metaTema.setAttribute('content', gelap ? '#0f110f' : '#e5e5e3');
         // Tata letak: 'otomatis' (default) mengikuti lebar layar >= 901px.
         var pilihan = p.tataLetakOtomatis === true
           ? p.tataLetak

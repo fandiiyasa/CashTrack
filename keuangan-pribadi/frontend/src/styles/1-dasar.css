@@ -1,0 +1,451 @@
+:root {
+  /* Palet lime CashTrack */
+  --page: #e5e5e3;
+  --bg: #efefed;
+  --white: #ffffff;
+  --card: #ffffff;
+  --btn-bg: #173d0e;
+  --btn-fg: #ffffff;
+  --ink: #1c1c1a;
+  --gray: #6b6b66;
+  --gray2: #4a4a45;
+  --lime: #c8f65e;
+  --lime-soft: #d9f98a;
+  --lime-pale: #dffba6;
+  --green-dark: #173d0e;
+  --red: #c92a2a;
+  --warning: #b45309;
+  --green: #1f7a32;
+  --focus-ring: #1a5c2e;
+  --border: #e4e4e0;
+  --input: #f3f3f1;
+  --soft: #f7f7f5;
+  /* Warna donut statistik: tiap grup pengeluaran berbeda. */
+  --grup-harian: #c8f65e;
+  --grup-urgent: #173d0e;
+  --grup-lainnya: #b9b9b2;
+  --grup-sisa: #e4e4e0;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 26px;
+  --shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+  --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.12);
+  /* Skala spasi & tipografi (P1) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 28px;
+  font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--ink);
+  background: var(--page);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Fokus keyboard yang jelas dan konsisten di semua kontrol. */
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+}
+
+.app {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 16px 16px calc(112px + env(safe-area-inset-bottom, 0px));
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+/* Header */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0 16px;
+}
+
+.header .avatar {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--lime);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--green-dark);
+  flex-shrink: 0;
+  box-shadow: none;
+}
+
+.header .greeting {
+  flex: 1;
+  min-width: 0;
+}
+
+.header .greeting .hello {
+  font-size: 10px;
+  color: var(--gray);
+  margin: 0;
+}
+
+.header .greeting .name {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header .actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.header .actions button {
+  width: auto;
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 600;
+  border: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+/* Elemen khusus desktop disembunyikan di mobile; versi desktop muncul lagi. */
+.nama-desktop,
+.ikon-aksi,
+.dash-desktop,
+.batas-desktop,
+.beranda-desktop,
+.pengaturan-desktop,
+.auth-fitur,
+.auth-copyright,
+.auth-syarat {
+  display: none;
+}
+
+.dash-mobile,
+.batas-mobile,
+.beranda-mobile,
+.pengaturan-mobile {
+  display: contents;
+}
+
+.notif-badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--red);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.header p {
+  margin: 0;
+  font-size: 11px;
+  color: var(--gray);
+}
+
+/* Main content */
+main {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.halaman {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* Cegah grid item melebar mengikuti min-content (scroll horizontal di mobile). */
+main > *,
+.halaman > * {
+  min-width: 0;
+}
+
+.halaman h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.halaman p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--gray);
+  line-height: 1.5;
+}
+
+.halaman h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.halaman h4 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Nav bawah melayang */
+.nav {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  width: min(408px, calc(100% - 32px));
+  height: 64px;
+  padding: 0 14px;
+  border-radius: 32px;
+  background: var(--card);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.1);
+}
+
+.nav button {
+  flex: 1;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  color: var(--gray);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.nav button.aktif {
+  background: var(--lime);
+  color: var(--green-dark);
+}
+
+/* Forms */
+.form {
+  display: grid;
+  gap: 12px;
+}
+
+.form label,
+.form .form-label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+  font-size: var(--text-xs);
+  color: var(--gray2);
+}
+
+.form input,
+.form select {
+  width: 100%;
+  max-width: 100%;
+  padding: 13px 14px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 16px;
+  background: var(--input);
+  color: var(--ink);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+/* Select memakai picker native agar semua opsi tampil di mobile. */
+.form select {
+  appearance: auto;
+  min-height: 48px;
+}
+
+.form input:focus,
+.form select:focus {
+  background: var(--card);
+  border-color: var(--green-dark);
+}
+
+.form input:focus-visible,
+.form select:focus-visible,
+.search-bar input:focus-visible,
+.baris-unduh input:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.form input::placeholder,
+.search-bar input::placeholder {
+  color: #767671;
+}
+
+/* Buttons */
+button {
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s, transform 0.1s;
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+button.secondary {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--border);
+}
+
+button.ghost {
+  background: transparent;
+  color: var(--gray2);
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+
+button.lime {
+  background: var(--lime);
+  color: var(--green-dark);
+}
+
+.tombol-form {
+  display: flex;
+  gap: 8px;
+}
+
+.tombol-form button {
+  flex: 1;
+}
+
+/* Kartu */
+.card {
+  background: var(--card);
+  border: 0;
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  box-shadow: var(--shadow);
+  display: grid;
+  gap: 8px;
+}
+
+.card-soft {
+  background: #f4fce0;
+  border: 0;
+}
+
+[data-tema='gelap'] .card-soft {
+  background: #202a1a;
+  border: 1px solid var(--border);
+}
+
+.ringkasan {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ringkasan > * {
+  min-width: 0;
+}
+
+/* Chip */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.chip-dark {
+  background: var(--green-dark);
+  color: var(--white);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.chip-white {
+  background: var(--white);
+  color: var(--ink);
+}
+
+.chip-soft {
+  background: var(--input);
+  color: var(--gray2);
+}
+
+.chip-lime {
+  background: var(--lime-pale);
+  color: #2f6b1a;
+}
+
+.chip-merah {
+  background: #fdecec;
+  color: #b42318;
+}

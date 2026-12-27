@@ -248,7 +248,7 @@ export default function Dashboard({ onKeTransaksi, onTambah, onAlert }) {
   }, [transaksi, bulanTerpilih]);
 
   if (memuat) {
-    return <section className="halaman"><p>Memuat dashboard...</p></section>;
+    return <section className="halaman"><p>Memuat dashboard…</p></section>;
   }
 
   if (!data) {
@@ -462,7 +462,7 @@ export default function Dashboard({ onKeTransaksi, onTambah, onAlert }) {
                   </button>
                 )}
                 <button type="button" className="tombol-kedua" onClick={unduh} disabled={mengunduh}>
-                  {mengunduh ? 'Menyiapkan...' : 'Lihat Laporan'}
+                  {mengunduh ? 'Menyiapkan…' : 'Unduh laporan PDF'}
                 </button>
                 {onKeTransaksi && (
                   <button type="button" className="ikon-bulat" onClick={onKeTransaksi} aria-label="Buka semua transaksi">
