@@ -363,6 +363,9 @@
     display: grid;
     gap: 18px;
     padding: 22px 24px 24px;
+    /* Kartu mengikuti tinggi isinya sendiri; jangan ikut merenggang setinggi
+       kartu Batas Total di sebelahnya (menyisakan ruang kosong di bawah). */
+    align-self: start;
     border-radius: var(--radius-lg);
     background: var(--card);
     box-shadow: var(--shadow);
