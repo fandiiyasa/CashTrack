@@ -112,6 +112,7 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
   const [kameraBuka, setKameraBuka] = useState(false);
   const [kameraSiap, setKameraSiap] = useState(false);
   const [kameraError, setKameraError] = useState('');
+  const [kameraFacing, setKameraFacing] = useState('environment');
   const inputKustomRef = useRef(null);
   const inputNominalRef = useRef(null);
   const inputScanKameraRef = useRef(null);
@@ -322,7 +323,7 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
     setKameraSiap(false);
   }
 
-  async function bukaKamera() {
+  async function bukaKamera(facing = kameraFacing) {
     setPilihSumberScan(false);
     setKameraError('');
     setKameraSiap(false);
@@ -333,7 +334,7 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
     }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: 'environment' } },
+        video: { facingMode: { ideal: facing } },
         audio: false,
       });
       streamKameraRef.current = stream;
@@ -341,11 +342,18 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
         videoKameraRef.current.srcObject = stream;
         await videoKameraRef.current.play().catch(() => {});
       }
+      setKameraFacing(facing);
       setKameraSiap(true);
     } catch (error) {
       hentikanKamera();
       setKameraError('Gagal membuka kamera. Periksa izin kamera atau gunakan pilihan galeri/file.');
     }
+  }
+
+  async function gantiKamera() {
+    const berikutnya = kameraFacing === 'environment' ? 'user' : 'environment';
+    hentikanKamera();
+    await bukaKamera(berikutnya);
   }
 
   function ambilFotoKamera() {
@@ -780,6 +788,14 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
               disabled={!kameraSiap || scanMemuat}
             >
               {scanMemuat ? 'Membaca struk…' : 'Ambil foto'}
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              onClick={gantiKamera}
+              disabled={!kameraSiap || scanMemuat}
+            >
+              Ganti kamera
             </button>
             <button
               type="button"
