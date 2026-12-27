@@ -20,6 +20,41 @@ const hariIniIso = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
+// Perkecil foto struk di browser agar hemat kuota & cepat dikirim ke backend.
+function bacaGambarStruk(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const gambar = new Image();
+    gambar.onload = () => {
+      try {
+        const sisiMaks = 1280;
+        const skala = Math.min(1, sisiMaks / Math.max(gambar.width, gambar.height));
+        const lebar = Math.max(1, Math.round(gambar.width * skala));
+        const tinggi = Math.max(1, Math.round(gambar.height * skala));
+        const kanvas = document.createElement('canvas');
+        kanvas.width = lebar;
+        kanvas.height = tinggi;
+        const ctx = kanvas.getContext('2d');
+        if (!ctx) throw new Error('Browser tidak mendukung pemrosesan gambar');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, lebar, tinggi);
+        ctx.drawImage(gambar, 0, 0, lebar, tinggi);
+        const dataUrl = kanvas.toDataURL('image/jpeg', 0.82);
+        resolve(dataUrl.split(',')[1]);
+      } catch (error) {
+        reject(error);
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    };
+    gambar.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('Gambar tidak dapat dibaca. Coba foto lain dengan format JPG/PNG.'));
+    };
+    gambar.src = url;
+  });
+}
+
 async function ambilApi(path, opsi = {}) {
   const respons = await fetch(`${API_URL}${path}`, {
     credentials: 'include',
@@ -70,8 +105,12 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
   const [infoHarian, setInfoHarian] = useState(null);
   const [peringatanHarian, setPeringatanHarian] = useState('');
   const [asalEdit, setAsalEdit] = useState(null);
+  const [scanMemuat, setScanMemuat] = useState(false);
+  const [scanHasil, setScanHasil] = useState(null);
+  const [idTersorot, setIdTersorot] = useState(null);
   const inputKustomRef = useRef(null);
   const inputNominalRef = useRef(null);
+  const inputScanRef = useRef(null);
 
   function geserBulan(delta) {
     const [y, m] = bulanTerpilih.split('-').map(Number);
@@ -115,6 +154,7 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
     setIdEdit(null);
     setAsalEdit(null);
     setPeringatanHarian('');
+    setScanHasil(null);
     setForm({ ...FORM_KOSONG, tanggal: hariIniIso() });
     setTampilForm(true);
     if (onFormDibuka) onFormDibuka();
@@ -128,6 +168,7 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
     setIdEdit(null);
     setAsalEdit(null);
     setPeringatanHarian('');
+    setScanHasil(null);
     setForm({
       ...FORM_KOSONG,
       kategori_pilihan: pilihanUtama ? nama : LAINNYA,
@@ -171,10 +212,11 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
     return () => { batal = true; };
   }, [tampilForm, form.tanggal, form.tipe]);
 
-  async function muatUlang() {
+  async function muatUlang(bulan = bulanTerpilih) {
+    const bulanMuat = bulan || bulanTerpilih;
     const [data, ringkasan] = await Promise.all([
       ambilApi('/api/transaksi'),
-      ambilApi(`/api/anggaran/total?bulan=${bulanTerpilih}`).catch(() => null),
+      ambilApi(`/api/anggaran/total?bulan=${bulanMuat}`).catch(() => null),
     ]);
     setDaftar(data);
     if (ringkasan) setAnggaran(ringkasan);
@@ -198,8 +240,63 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
     setIdEdit(null);
     setAsalEdit(null);
     setPeringatanHarian('');
+    setScanHasil(null);
     setForm({ ...FORM_KOSONG, tanggal: hariIniIso() });
     setTampilForm(true);
+  }
+
+  function tutupForm() {
+    setTampilForm(false);
+    setIdEdit(null);
+    setForm(FORM_KOSONG);
+    setScanHasil(null);
+    setPeringatanHarian('');
+  }
+
+  async function tanganiScan(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setPesan('File harus berupa gambar struk (JPG, PNG, atau WebP).');
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setPesan('Ukuran foto terlalu besar (maksimal 10 MB).');
+      return;
+    }
+
+    setPesan('');
+    setScanMemuat(true);
+    try {
+      const gambar = await bacaGambarStruk(file);
+      const hasil = await ambilApi('/api/struk/scan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ gambar, mimeType: 'image/jpeg' }),
+      });
+      const kategoriSaran = String(hasil.kategori_saran || '').trim();
+      const kategoriCocok = pilihanKategori.find(
+        (nama) => nama.toLowerCase() === kategoriSaran.toLowerCase()
+      );
+      setIdEdit(null);
+      setAsalEdit(null);
+      setPeringatanHarian('');
+      setForm({
+        kategori_pilihan: kategoriCocok ? kategoriCocok : kategoriSaran ? LAINNYA : '',
+        kategori_kustom: kategoriCocok ? '' : kategoriSaran,
+        tipe: hasil.tipe === 'masuk' ? 'masuk' : 'keluar',
+        nominal: hasil.total ? String(hasil.total) : '',
+        tanggal: hasil.tanggal || hariIniIso(),
+        catatan: hasil.catatan || hasil.merchant || '',
+      });
+      setScanHasil({ items: hasil.items || [], yakin: hasil.yakin });
+      setTampilForm(true);
+    } catch (error) {
+      setPesan(error.message || 'Gagal membaca struk. Coba lagi.');
+    } finally {
+      setScanMemuat(false);
+    }
   }
 
   function mulaiEdit(item) {
@@ -208,6 +305,7 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
     setIdEdit(item.id);
     setAsalEdit({ tanggal: item.tanggal, tipe: item.tipe, nominal: item.nominal });
     setPeringatanHarian('');
+    setScanHasil(null);
     setForm({
       kategori_pilihan: pilihanUtama ? nama : LAINNYA,
       kategori_kustom: pilihanUtama ? '' : nama,
@@ -265,17 +363,27 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
 
     try {
       const pesanSukses = idEdit ? 'Perubahan disimpan' : 'Transaksi ditambahkan';
-      await ambilApi(idEdit ? `/api/transaksi/${idEdit}` : '/api/transaksi', {
+      const hasil = await ambilApi(idEdit ? `/api/transaksi/${idEdit}` : '/api/transaksi', {
         method: idEdit ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
+      const idBaru = idEdit ? null : (hasil?.id ?? null);
+      const bulanTersimpan = form.tanggal?.slice(0, 7);
       setForm(FORM_KOSONG);
       setIdEdit(null);
       setAsalEdit(null);
       setTampilForm(false);
+      setScanHasil(null);
+      setFilter(FILTER_KOSONG);
+      setCari('');
+      if (bulanTersimpan) setBulanTerpilih(bulanTersimpan);
+      if (idBaru) setIdTersorot(idBaru);
       setNotif(pesanSukses);
-      await muatUlang();
+      await muatUlang(bulanTersimpan);
+      if (idBaru) {
+        setTimeout(() => setIdTersorot(null), 2600);
+      }
     } catch (error) {
       if (error.status === 409) {
         setPeringatanHarian(error.message);
@@ -351,7 +459,7 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
     return (
       <section className="halaman halaman-form">
         <div className="judul-form">
-          <button type="button" className="ghost" onClick={() => { setTampilForm(false); setIdEdit(null); setForm(FORM_KOSONG); }} aria-label="Kembali">
+          <button type="button" className="ghost" onClick={tutupForm} aria-label="Kembali">
             ←
           </button>
           <h2>{idEdit ? 'Edit Transaksi' : 'Tambah Transaksi'}</h2>
@@ -359,7 +467,39 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
         </div>
 
         <div className="card">
-          <form className="form" onSubmit={simpan}>
+          {scanHasil && (
+            <div className="scan-hasil" role="status">
+              <div className="scan-hasil-kepala">
+                <strong>Hasil scan struk</strong>
+                {typeof scanHasil.yakin === 'number' && (
+                  <span>Keyakinan {Math.round(scanHasil.yakin * 100)}%</span>
+                )}
+              </div>
+              <p>Data sudah diisi otomatis. Periksa dan sesuaikan sebelum menyimpan.</p>
+              <button
+                type="submit"
+                form="form-transaksi"
+                className="tombol-simpan-scan"
+                disabled={kunciNominal}
+              >
+                Simpan ke Transaksi
+              </button>
+              {scanHasil.items?.length > 0 && (
+                <ul className="scan-hasil-items">
+                  {scanHasil.items.map((item, indeks) => (
+                    <li key={`${item.nama}-${indeks}`}>
+                      <span>
+                        {item.nama}
+                        {item.qty ? ` ×${item.qty}` : ''}
+                      </span>
+                      <span>{item.harga != null ? rp(item.harga) : ''}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+          <form id="form-transaksi" className="form" onSubmit={simpan}>
           <div className="form-label">
             <span id="label-tipe-transaksi">Tipe Transaksi</span>
             <div className="toggle" role="radiogroup" aria-labelledby="label-tipe-transaksi">
@@ -477,7 +617,7 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
           <button
             type="button"
             className="secondary"
-            onClick={() => { setTampilForm(false); setIdEdit(null); setForm(FORM_KOSONG); }}
+            onClick={tutupForm}
           >
             Batal
           </button>
@@ -503,6 +643,24 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
     <section className="halaman halaman-transaksi">
       <div className="judul-halaman">
         <h2>Transaksi</h2>
+        <button
+          type="button"
+          className="tombol-scan"
+          onClick={() => inputScanRef.current?.click()}
+          disabled={scanMemuat}
+          aria-busy={scanMemuat}
+        >
+          {scanMemuat ? 'Membaca struk…' : 'Scan struk'}
+        </button>
+        <input
+          ref={inputScanRef}
+          type="file"
+          accept="image/*"
+          className="sr-only"
+          aria-label="Pilih foto struk"
+          tabIndex={-1}
+          onChange={tanganiScan}
+        />
       </div>
 
       <div className="kolom-utama-transaksi">
@@ -597,7 +755,7 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
               <div key={tgl} className="grup-transaksi">
                 <p className="tanggal-grup">{labelTanggal(tgl)}</p>
                 {grup[tgl].map((item) => (
-                  <div className="list-item" key={item.id}>
+                  <div className={`list-item${idTersorot === item.id ? ' tersorot' : ''}`} key={item.id}>
                     <div
                       className={`icon ${
                         item.tipe === 'masuk' ? 'warna-ikon-masuk' : kelasWarnaIkon(item.kategori_nama)

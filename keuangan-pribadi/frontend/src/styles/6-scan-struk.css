@@ -1,0 +1,114 @@
+/* ===== Scan struk: tombol & ringkasan hasil bacaan AI ===== */
+.tombol-scan {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--lime);
+  color: var(--green-dark);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tombol-scan:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.scan-hasil {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--soft);
+}
+
+.scan-hasil-kepala {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.scan-hasil-kepala strong {
+  font-size: var(--text-sm);
+}
+
+.scan-hasil-kepala span {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gray);
+  white-space: nowrap;
+}
+
+.scan-hasil p {
+  margin: 0;
+  font-size: var(--text-xs);
+}
+
+.scan-hasil-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  max-height: 168px;
+  overflow-y: auto;
+}
+
+.scan-hasil-items li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--text-xs);
+  color: var(--gray2);
+}
+
+.scan-hasil-items li span:last-child {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tombol simpan langsung dari hasil scan */
+.tombol-simpan-scan {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tombol-simpan-scan:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Sorot transaksi yang baru ditambahkan */
+.list-item.tersorot {
+  animation: sorot-transaksi 2.6s ease-out;
+  border-radius: var(--radius-sm);
+}
+
+@keyframes sorot-transaksi {
+  0% {
+    background: var(--lime-pale);
+    box-shadow: 0 0 0 0 rgba(200, 246, 94, 0.45);
+  }
+  100% {
+    background: transparent;
+    box-shadow: 0 0 0 0 rgba(200, 246, 94, 0);
+  }
+}
