@@ -6,11 +6,13 @@ import Login from './pages/Login.jsx';
 import Pengaturan from './pages/Pengaturan.jsx';
 import Register from './pages/Register.jsx';
 import Transaksi from './pages/Transaksi.jsx';
+import { KUERI_DESKTOP, selesaikanTataLetak } from './utils/tataLetak.js';
 
 const API_URL = '';
 const HALAMAN_VALID = ['beranda', 'dashboard', 'transaksi', 'pengaturan'];
 const KUNCI_PENGATURAN = 'cashtrack-pengaturan';
 const TEMA_VALID = ['terang', 'gelap', 'sistem'];
+const TATA_LETAK_VALID = ['otomatis', 'mobile', 'desktop'];
 
 // Halaman disimpan di hash URL agar refresh dan tombol back tetap konsisten.
 function halamanDariHash() {
@@ -29,14 +31,21 @@ function bacaPengaturan() {
       : TEMA_VALID.includes(temaLama)
         ? temaLama
         : 'terang';
+    // Versi lama selalu menyimpan 'mobile' sebagai default; anggap itu
+    // 'otomatis' sampai pengguna memilih manual di versi baru.
+    const tersimpan =
+      simpan.tataLetakOtomatis === true
+        ? simpan.tataLetak
+        : simpan.tataLetak === 'desktop' || tampilanLama === 'desktop'
+          ? 'desktop'
+          : 'otomatis';
     return {
       tema,
-      tataLetak:
-        simpan.tataLetak === 'desktop' || tampilanLama === 'desktop' ? 'desktop' : 'mobile',
+      tataLetak: TATA_LETAK_VALID.includes(tersimpan) ? tersimpan : 'otomatis',
       pengingat: simpan.pengingat !== false,
     };
   } catch (error) {
-    return { tema: 'terang', tataLetak: 'mobile', pengingat: true };
+    return { tema: 'terang', tataLetak: 'otomatis', pengingat: true };
   }
 }
 
@@ -64,16 +73,33 @@ export default function App() {
     return () => media.removeEventListener('change', terapkanTema);
   }, [pengaturan.tema]);
 
+  // Selesaikan tata letak (otomatis mengikuti lebar layar) dan terapkan ke <html>.
   useEffect(() => {
-    document.documentElement.dataset.tataLetak = pengaturan.tataLetak;
-    // Alias lama agar preferensi dari versi sebelumnya tetap kompatibel.
-    document.documentElement.dataset.tampilan = pengaturan.tataLetak;
-    // Beri tahu komponen (hook useTataLetakAktif) agar memilih versi markup yang tampil.
-    window.dispatchEvent(new Event('cashtrack-tata-letak'));
+    const media = window.matchMedia(KUERI_DESKTOP);
+    const terapkanTataLetak = () => {
+      const aktif = selesaikanTataLetak(pengaturan.tataLetak, media.matches);
+      document.documentElement.dataset.tataLetak = aktif;
+      // Alias lama agar preferensi dari versi sebelumnya tetap kompatibel.
+      document.documentElement.dataset.tampilan = aktif;
+      // Beri tahu komponen (hook useTataLetakAktif) agar memilih versi markup yang tampil.
+      window.dispatchEvent(new Event('cashtrack-tata-letak'));
+    };
+    terapkanTataLetak();
+    if (pengaturan.tataLetak !== 'otomatis') return undefined;
+    media.addEventListener('change', terapkanTataLetak);
+    return () => media.removeEventListener('change', terapkanTataLetak);
+  }, [pengaturan.tataLetak]);
+
+  useEffect(() => {
     try {
-      localStorage.setItem(KUNCI_PENGATURAN, JSON.stringify(pengaturan));
+      // tataLetakOtomatis menandai skema baru: 'mobile' tersimpan berarti pilihan sadar.
+      const { tataLetak, ...lain } = pengaturan;
+      localStorage.setItem(KUNCI_PENGATURAN, JSON.stringify({ ...lain, tataLetak, tataLetakOtomatis: true }));
       localStorage.setItem('cashtrack-tema', pengaturan.tema);
-      localStorage.setItem('cashtrack-tampilan', pengaturan.tataLetak);
+      localStorage.setItem(
+        'cashtrack-tampilan',
+        selesaikanTataLetak(pengaturan.tataLetak, window.matchMedia(KUERI_DESKTOP).matches)
+      );
     } catch {
       // Abaikan jika penyimpanan lokal tidak tersedia.
     }
@@ -156,6 +182,11 @@ export default function App() {
   return (
     <div className={`app${pengguna ? '' : ' app-auth'}`}>
       {pengguna && (
+        <a className="lewati-konten" href="#konten-utama">
+          Lewati ke konten utama
+        </a>
+      )}
+      {pengguna && (
         <Header
           judul="CashTrack"
           judulDesktop={halaman === 'pengaturan' ? 'Pengaturan' : undefined}
@@ -172,6 +203,7 @@ export default function App() {
           <button
             type="button"
             className={halaman === 'beranda' ? 'aktif' : ''}
+            aria-current={halaman === 'beranda' ? 'page' : undefined}
             onClick={() => bukaHalaman('beranda')}
           >
             Beranda
@@ -179,6 +211,7 @@ export default function App() {
           <button
             type="button"
             className={halaman === 'dashboard' ? 'aktif' : ''}
+            aria-current={halaman === 'dashboard' ? 'page' : undefined}
             onClick={() => bukaHalaman('dashboard')}
           >
             Dashboard
@@ -186,6 +219,7 @@ export default function App() {
           <button
             type="button"
             className={halaman === 'transaksi' ? 'aktif' : ''}
+            aria-current={halaman === 'transaksi' ? 'page' : undefined}
             onClick={() => bukaHalaman('transaksi')}
           >
             Transaksi
@@ -193,13 +227,14 @@ export default function App() {
           <button
             type="button"
             className={`nav-atur ${halaman === 'pengaturan' ? 'aktif' : ''}`}
+            aria-current={halaman === 'pengaturan' ? 'page' : undefined}
             onClick={() => bukaHalaman('pengaturan')}
           >
             Atur
           </button>
         </nav>
       )}
-      <main>
+      <main id="konten-utama" tabIndex={-1}>
         {pengguna ? (
           <>
             {halaman === 'transaksi' ? (

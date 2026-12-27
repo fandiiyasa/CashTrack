@@ -132,13 +132,17 @@ export default function BatasHarian({ onSimpan }) {
               <strong>{rupiah(data.batas_mingguan)}</strong>
             </div>
           </div>
-          <div className="progress">
+          <div
+            className="progress"
+            role="progressbar"
+            aria-label="Terpakai dari batas harian"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.min(100, Math.max(0, persen))}
+          >
             <div
-              className="progress-bar"
-              style={{
-                width: `${Math.min(100, persen)}%`,
-                background: data.tercapai ? 'var(--red)' : 'var(--green-dark)',
-              }}
+              className={`progress-bar${data.tercapai ? ' bar-bahaya' : ''}`}
+              style={{ width: `${Math.min(100, persen)}%` }}
             />
           </div>
           <p className="catatan-batas-harian">
@@ -154,7 +158,10 @@ export default function BatasHarian({ onSimpan }) {
           <label>
             {belumAda ? 'Batas mingguan (Rp)' : 'Batas mingguan baru (Rp)'}
             <input
+              name="batas_mingguan"
               type="number"
+              inputMode="decimal"
+              autoComplete="off"
               min="1"
               step="0.01"
               value={nilai}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Modal from '../components/Modal.jsx';
-import { warnaIkon } from '../utils/warnaKategori.js';
+import { kelasWarnaIkon } from '../utils/warnaKategori.js';
 
 const API_URL = '';
 const KATEGORI_UTAMA = ['Makan', 'Jajan', 'Belanja Harian', 'Hiburan', 'Kebutuhan Urgent', 'Transportasi'];
@@ -360,11 +360,13 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
 
         <div className="card">
           <form className="form" onSubmit={simpan}>
-          <label>
-            Tipe Transaksi
-            <div className="toggle">
+          <div className="form-label">
+            <span id="label-tipe-transaksi">Tipe Transaksi</span>
+            <div className="toggle" role="radiogroup" aria-labelledby="label-tipe-transaksi">
               <button
                 type="button"
+                role="radio"
+                aria-checked={form.tipe === 'masuk'}
                 className={form.tipe === 'masuk' ? 'active' : ''}
                 onClick={() => setForm((l) => ({ ...l, tipe: 'masuk' }))}
               >
@@ -372,13 +374,15 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
               </button>
               <button
                 type="button"
+                role="radio"
+                aria-checked={form.tipe === 'keluar'}
                 className={form.tipe === 'keluar' ? 'active' : ''}
                 onClick={() => setForm((l) => ({ ...l, tipe: 'keluar' }))}
               >
                 Keluar
               </button>
             </div>
-          </label>
+          </div>
 
           <label>
             Kategori
@@ -499,7 +503,9 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
       <div className="kolom-utama-transaksi">
         <div className="search-bar">
           <input
-            type="text"
+            type="search"
+            name="cari"
+            aria-label="Cari transaksi"
             placeholder="Cari transaksi..."
             value={cari}
             onChange={(e) => setCari(e.target.value)}
@@ -509,16 +515,18 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
             className={adaFilter ? 'filter-aktif' : 'secondary'}
             onClick={() => setTampilFilter((lama) => !lama)}
             aria-expanded={tampilFilter}
+            aria-controls="panel-filter"
           >
             Filter
           </button>
         </div>
 
         {tampilFilter && (
-          <div className="form filter-panel">
+          <div className="form filter-panel" id="panel-filter">
             <label>
               Tipe
               <select
+                name="filter_tipe"
                 value={filter.tipe}
                 onChange={(e) => setFilter({ ...filter, tipe: e.target.value })}
               >
@@ -530,6 +538,7 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
             <label>
               Kategori
               <select
+                name="filter_kategori"
                 value={filter.kategori}
                 onChange={(e) => setFilter({ ...filter, kategori: e.target.value })}
               >
@@ -581,12 +590,9 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
                 {grup[tgl].map((item) => (
                   <div className="list-item" key={item.id}>
                     <div
-                      className="icon"
-                      style={
-                        item.tipe === 'masuk'
-                          ? { background: '#E6F6EA', color: '#2F9E44' }
-                          : { background: warnaIkon(item.kategori_nama).bg, color: warnaIkon(item.kategori_nama).fg }
-                      }
+                      className={`icon ${
+                        item.tipe === 'masuk' ? 'warna-ikon-masuk' : kelasWarnaIkon(item.kategori_nama)
+                      }`}
                     >
                       {item.kategori_nama?.[0] || '?'}
                     </div>

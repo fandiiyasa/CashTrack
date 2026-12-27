@@ -1,14 +1,19 @@
 import { useEffect, useState } from 'react';
 
-const KUERI_DESKTOP = '(min-width: 901px)';
+export const KUERI_DESKTOP = '(min-width: 901px)';
 export const EVENT_TATA_LETAK = 'cashtrack-tata-letak';
 
-// Tata letak desktop hanya aktif jika dipilih pengguna DAN layar cukup lebar
-// (sesuai breakpoint CSS 901px). Selain itu versi mobile yang dirender.
+// Pilihan 'otomatis' mengikuti lebar layar, 'mobile' memaksa satu kolom,
+// dan 'desktop' memakai tata letak lebar bila layar cukup (>= 901px).
+export function selesaikanTataLetak(pilihan, cocokDesktop) {
+  return pilihan !== 'mobile' && cocokDesktop ? 'desktop' : 'mobile';
+}
+
+// Tata letak efektif dibaca dari data-tata-letak yang sudah diselesaikan App.
 function hitungTataLetak() {
   if (typeof window === 'undefined') return 'mobile';
-  const pilihan = document.documentElement.dataset.tataLetak;
-  return pilihan === 'desktop' && window.matchMedia(KUERI_DESKTOP).matches ? 'desktop' : 'mobile';
+  const terpasang = document.documentElement.dataset.tataLetak;
+  return terpasang === 'desktop' && window.matchMedia(KUERI_DESKTOP).matches ? 'desktop' : 'mobile';
 }
 
 export function useTataLetakAktif() {

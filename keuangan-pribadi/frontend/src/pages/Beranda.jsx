@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import Modal from '../components/Modal.jsx';
-import { warnaIkon } from '../utils/warnaKategori.js';
+import { kelasWarnaIkon } from '../utils/warnaKategori.js';
 import { unduhLaporanPdf } from '../utils/unduhLaporan.js';
 import { ymd, labelTanggalRelatif } from '../utils/tanggal.js';
 import { useTataLetakAktif } from '../utils/tataLetak.js';
@@ -224,6 +224,7 @@ export default function Beranda({ pengguna, onKeDashboard, onKeTransaksi, onKeTr
 
   return (
     <section className="halaman halaman-beranda">
+      <h2 className="sr-only">Beranda</h2>
       {tataLetak !== 'desktop' && (
       <div className="beranda-mobile">
         <section className="hero-saldo">
@@ -251,12 +252,13 @@ export default function Beranda({ pengguna, onKeDashboard, onKeTransaksi, onKeTr
           <h3>Tambah kategori</h3>
           <p>Ketik nama kategori, lalu pilih grupnya.</p>
 
-          <div className="pilih-grup">
+          <div className="pilih-grup" role="group" aria-label="Grup kategori">
             {GRUP.map((item) => (
               <button
                 type="button"
                 key={item}
                 className={grup === item ? 'grup-aktif' : ''}
+                aria-pressed={grup === item}
                 onClick={() => {
                   setGrup(item);
                   setPesan('');
@@ -365,10 +367,9 @@ export default function Beranda({ pengguna, onKeDashboard, onKeTransaksi, onKeTr
             ) : (
               <ul className="daftar-transaksi-desk">
                 {transaksiTerbaru.map((item) => {
-                  const warna = warnaIkon(item.kategori_nama);
                   return (
                     <li key={item.id}>
-                      <span className="ikon-kategori" style={{ background: warna.bg, color: warna.fg }} aria-hidden="true">
+                      <span className={`ikon-kategori ${kelasWarnaIkon(item.kategori_nama)}`} aria-hidden="true">
                         {(item.kategori_nama || '?').charAt(0).toUpperCase()}
                       </span>
                       <div className="info-transaksi">
@@ -397,12 +398,13 @@ export default function Beranda({ pengguna, onKeDashboard, onKeTransaksi, onKeTr
               <h3>Tambah kategori</h3>
             </div>
             <p className="sub-kartu">Catat pengeluaran lebih cepat</p>
-            <div className="pilih-grup">
+            <div className="pilih-grup" role="group" aria-label="Grup kategori">
               {GRUP.map((item) => (
                 <button
                   type="button"
                   key={item}
                   className={grup === item ? 'grup-aktif' : ''}
+                  aria-pressed={grup === item}
                   onClick={() => {
                     setGrup(item);
                     setPesan('');
@@ -416,6 +418,8 @@ export default function Beranda({ pengguna, onKeDashboard, onKeTransaksi, onKeTr
             <form className="form form-kategori-cepat" onSubmit={tambahKategoriCepat}>
               <input
                 type="text"
+                name="kategori_cepat"
+                aria-label="Nama kategori baru"
                 value={namaKategori}
                 onChange={(event) => setNamaKategori(event.target.value)}
                 placeholder="cth. Kopi & jajan"

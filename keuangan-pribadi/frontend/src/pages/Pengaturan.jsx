@@ -11,17 +11,19 @@ const inisialDari = (nama) =>
         .toUpperCase()
     : 'C';
 
-function Pilihan({ nilai, opsi, onPilih }) {
+function Pilihan({ nilai, opsi, onPilih, label }) {
   return (
-    <div className="toggle" role="group">
-      {opsi.map(({ nilai: isi, label }) => (
+    <div className="toggle" role="radiogroup" aria-label={label}>
+      {opsi.map(({ nilai: isi, label: teks }) => (
         <button
           key={isi}
           type="button"
+          role="radio"
+          aria-checked={nilai === isi}
           className={nilai === isi ? 'active' : ''}
           onClick={() => onPilih(isi)}
         >
-          {label}
+          {teks}
         </button>
       ))}
     </div>
@@ -62,6 +64,12 @@ export default function Pengaturan({ pengguna, pengaturan, onUbah, onLogout }) {
     { nilai: 'sistem', label: 'Sistem' },
   ];
 
+  const opsiTataLetak = [
+    { nilai: 'otomatis', label: 'Otomatis' },
+    { nilai: 'mobile', label: 'Mobile' },
+    { nilai: 'desktop', label: 'Desktop' },
+  ];
+
   return (
     <section className="halaman halaman-pengaturan">
       {tataLetak !== 'desktop' && (
@@ -92,6 +100,7 @@ export default function Pengaturan({ pengguna, pengaturan, onUbah, onLogout }) {
               nilai={pengaturan.tema}
               onPilih={(tema) => onUbah({ tema })}
               opsi={opsiTema}
+              label="Tema aplikasi"
             />
           </div>
 
@@ -100,15 +109,13 @@ export default function Pengaturan({ pengguna, pengaturan, onUbah, onLogout }) {
           <div className="pengaturan-baris">
             <div className="pengaturan-label">
               <strong>Tata letak</strong>
-              <span>Versi mobile atau desktop.</span>
+              <span>Otomatis mengikuti lebar layar, atau pilih manual.</span>
             </div>
             <Pilihan
               nilai={pengaturan.tataLetak}
               onPilih={(tataLetak) => onUbah({ tataLetak })}
-              opsi={[
-                { nilai: 'mobile', label: 'Mobile' },
-                { nilai: 'desktop', label: 'Desktop' },
-              ]}
+              opsi={opsiTataLetak}
+              label="Tata letak"
             />
           </div>
         </div>
@@ -134,6 +141,7 @@ export default function Pengaturan({ pengguna, pengaturan, onUbah, onLogout }) {
 
       {tataLetak === 'desktop' && (
       <div className="pengaturan-desktop">
+        <h2 className="sr-only">Pengaturan</h2>
         <div className="pengaturan-kiri">
           <div className="card profil-desk">
             <div className="desk-kepala">
@@ -161,11 +169,11 @@ export default function Pengaturan({ pengguna, pengaturan, onUbah, onLogout }) {
             <div className="profil-form">
               <label>
                 Nama
-                <input type="text" value={pengguna.nama || ''} readOnly />
+                <input type="text" name="nama" autoComplete="name" value={pengguna.nama || ''} readOnly />
               </label>
               <label>
                 Email
-                <input type="email" value={pengguna.email || ''} readOnly />
+                <input type="email" name="email" autoComplete="email" value={pengguna.email || ''} readOnly />
               </label>
             </div>
 
@@ -197,6 +205,7 @@ export default function Pengaturan({ pengguna, pengaturan, onUbah, onLogout }) {
                 nilai={pengaturan.tema}
                 onPilih={(tema) => onUbah({ tema })}
                 opsi={opsiTema}
+                label="Mode gelap"
               />
             </div>
 
@@ -205,15 +214,13 @@ export default function Pengaturan({ pengguna, pengaturan, onUbah, onLogout }) {
             <div className="tampilan-baris tata-letak-baris">
               <div className="pengaturan-label">
                 <strong>Tata letak</strong>
-                <span>Satu kolom atau lebih penuh.</span>
+                <span>Otomatis mengikuti lebar layar, atau pilih manual.</span>
               </div>
               <Pilihan
                 nilai={pengaturan.tataLetak}
                 onPilih={(tataLetak) => onUbah({ tataLetak })}
-                opsi={[
-                  { nilai: 'mobile', label: 'Mobile' },
-                  { nilai: 'desktop', label: 'Desktop' },
-                ]}
+                opsi={opsiTataLetak}
+                label="Tata letak"
               />
             </div>
 

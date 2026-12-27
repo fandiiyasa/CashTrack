@@ -124,23 +124,21 @@ export default function BatasTotal({ bulan, onBatas, onSimpan }) {
                 Edit Batas
               </button>
             </div>
-            <div style={{ marginTop: 12 }}>
-              <div className="progress">
+            <div className="batas-progress-mobile">
+              <div
+                className="progress"
+                role="progressbar"
+                aria-label="Terpakai dari batas total"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.min(100, Math.max(0, persenBatas))}
+              >
                 <div
-                  className="progress-bar"
-                  style={{
-                    width: `${Math.min(100, (data.pengeluaran / data.batas) * 100)}%`,
-                    background: data.terlampaui
-                      ? 'var(--red)'
-                      : mendekati
-                        ? 'var(--warning)'
-                        : 'var(--green-dark)',
-                  }}
+                  className={`progress-bar${data.terlampaui ? ' bar-bahaya' : mendekati ? ' bar-peringatan' : ''}`}
+                  style={{ width: `${Math.min(100, (data.pengeluaran / data.batas) * 100)}%` }}
                 />
               </div>
-              <p style={{ margin: '6px 0 0', fontSize: 11, color: 'var(--gray2)' }}>
-                Terpakai {persenBatas}%
-              </p>
+              <p className="batas-progress-ket">Terpakai {persenBatas}%</p>
             </div>
             <AlertAnggaran daftar={daftarAlert} jenis={jenisAlert} />
           </>
@@ -168,17 +166,17 @@ export default function BatasTotal({ bulan, onBatas, onSimpan }) {
               </strong>
               <span className="chip chip-white">{persenBatas > 0 ? '+' : ''}{persenBatas}% terpakai</span>
             </div>
-            <div className="progress">
+            <div
+              className="progress"
+              role="progressbar"
+              aria-label="Terpakai dari batas total"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.min(100, Math.max(0, persenBatas))}
+            >
               <div
-                className="progress-bar"
-                style={{
-                  width: `${Math.min(100, (data.pengeluaran / data.batas) * 100)}%`,
-                  background: data.terlampaui
-                    ? 'var(--red)'
-                    : mendekati
-                      ? 'var(--warning)'
-                      : 'var(--green-dark)',
-                }}
+                className={`progress-bar${data.terlampaui ? ' bar-bahaya' : mendekati ? ' bar-peringatan' : ''}`}
+                style={{ width: `${Math.min(100, (data.pengeluaran / data.batas) * 100)}%` }}
               />
             </div>
             <div className="batas-dua">
@@ -200,18 +198,21 @@ export default function BatasTotal({ bulan, onBatas, onSimpan }) {
       )}
 
       {(belumAda || sedangEdit) && (
-        <form className="form" onSubmit={simpan} style={{ marginTop: 12 }}>
+        <form className="form form-batas" onSubmit={simpan}>
           <label>
             {belumAda ? 'Tentukan batas total (Rp)' : 'Batas total baru (Rp)'}
             <input
+              className="input-batas"
+              name="batas_total"
               type="number"
+              inputMode="decimal"
+              autoComplete="off"
               min="1"
               step="0.01"
               value={nilai}
               onChange={(event) => setNilai(event.target.value)}
               placeholder="Mis. 1000000"
               required
-              style={{ fontSize: 18, fontWeight: 700, textAlign: 'center' }}
             />
           </label>
           <div className="tombol-form">
@@ -233,7 +234,7 @@ export default function BatasTotal({ bulan, onBatas, onSimpan }) {
       )}
 
       {belumAda && (
-        <p style={{ marginTop: 12, fontSize: 12 }}>
+        <p className="batas-hint">
           Pengeluaran bulan ini: {rupiah(data.pengeluaran)}. Tentukan batas agar bisa memantau sisa anggaran.
         </p>
       )}

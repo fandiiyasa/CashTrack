@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import BatasTotal from '../components/BatasTotal.jsx';
 import BatasHarian from '../components/BatasHarian.jsx';
 import UnduhLaporan from '../components/UnduhLaporan.jsx';
-import { warnaIkon } from '../utils/warnaKategori.js';
+import { kelasWarnaIkon } from '../utils/warnaKategori.js';
 import { unduhLaporanPdf } from '../utils/unduhLaporan.js';
 import { ymd, labelTanggalRelatif } from '../utils/tanggal.js';
 import { useTataLetakAktif } from '../utils/tataLetak.js';
@@ -149,6 +149,22 @@ export default function Dashboard({ onKeTransaksi, onTambah, onAlert }) {
   const [sembunyiSaldo, setSembunyiSaldo] = useState(false);
   const [mengunduh, setMengunduh] = useState(false);
   const tataLetak = useTataLetakAktif();
+  const tabRefs = useRef({});
+
+  // Navigasi keyboard panah untuk tab mode grafik (pola WAI-ARIA tablist).
+  function tanganiTombolTab(event, indeks) {
+    const total = MODE_GRAFIK.length;
+    let tujuan = null;
+    if (event.key === 'ArrowRight') tujuan = (indeks + 1) % total;
+    else if (event.key === 'ArrowLeft') tujuan = (indeks - 1 + total) % total;
+    else if (event.key === 'Home') tujuan = 0;
+    else if (event.key === 'End') tujuan = total - 1;
+    if (tujuan === null) return;
+    event.preventDefault();
+    const mode = MODE_GRAFIK[tujuan];
+    setModeGrafik(mode.id);
+    tabRefs.current[mode.id]?.focus();
+  }
 
   const muatDashboard = useCallback((bulan) => {
     const b = bulan || bulanIni;
@@ -361,7 +377,7 @@ export default function Dashboard({ onKeTransaksi, onTambah, onAlert }) {
             </table>
           </div>
           {data.per_kategori.filter((item) => item.total > 0).length === 0 && (
-            <p style={{ marginTop: 8 }}>Belum ada pengeluaran pada bulan ini.</p>
+            <p className="kartu-kosong">Belum ada pengeluaran pada bulan ini.</p>
           )}
         </div>
 
@@ -369,7 +385,7 @@ export default function Dashboard({ onKeTransaksi, onTambah, onAlert }) {
           <div className="hero-top">
             <span className="chip chip-soft">Pemasukan</span>
           </div>
-          <p className="saldo-total" style={{ color: 'var(--green)' }}>{rupiah(totalMasuk)}</p>
+          <p className="saldo-total pemasukan-saldo">{rupiah(totalMasuk)}</p>
           <p className="saldo-sub">Total pemasukan {namaBulan(bulanTerpilih)}</p>
         </div>
 
@@ -379,21 +395,30 @@ export default function Dashboard({ onKeTransaksi, onTambah, onAlert }) {
 
       {tataLetak === 'desktop' && (
       <div className="dash-desktop">
+        <h2 className="sr-only">Dashboard</h2>
         <div className="dash-hero">
           <div className="dash-hero-atas">
             <div className="tab-periode" role="tablist" aria-label="Mode grafik">
-              {MODE_GRAFIK.map((mode) => (
-                <button
-                  key={mode.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={modeGrafik === mode.id}
-                  className={modeGrafik === mode.id ? 'aktif' : ''}
-                  onClick={() => setModeGrafik(mode.id)}
-                >
-                  {mode.label}
-                </button>
-              ))}
+              {MODE_GRAFIK.map((mode, indeks) => {
+                const aktif = modeGrafik === mode.id;
+                return (
+                  <button
+                    key={mode.id}
+                    ref={(el) => { tabRefs.current[mode.id] = el; }}
+                    id={`tab-${mode.id}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={aktif}
+                    aria-controls="panel-grafik-desk"
+                    tabIndex={aktif ? 0 : -1}
+                    className={aktif ? 'aktif' : ''}
+                    onClick={() => setModeGrafik(mode.id)}
+                    onKeyDown={(event) => tanganiTombolTab(event, indeks)}
+                  >
+                    {mode.label}
+                  </button>
+                );
+              })}
             </div>
             <div className="periode-desk">
               <div className="periode-teks">
@@ -447,7 +472,12 @@ export default function Dashboard({ onKeTransaksi, onTambah, onAlert }) {
               </div>
             </div>
 
-            <div className="chart-blok">
+            <div
+              className="chart-blok"
+              id="panel-grafik-desk"
+              role="tabpanel"
+              aria-labelledby={`tab-${modeGrafik}`}
+            >
               <p className="label-kecil">{JUDUL_GRAFIK[modeGrafik]}</p>
               <div className="chart-bars">
                 {grafik.length === 0 && <p className="chart-kosong">Belum ada pengeluaran.</p>}
@@ -456,7 +486,8 @@ export default function Dashboard({ onKeTransaksi, onTambah, onAlert }) {
                     <div
                       className={`bar${index === indeksPuncak && item.nilai > 0 ? ' bar-aktif' : ''}`}
                       style={{ height: item.nilai ? `${Math.max(10, Math.round((item.nilai / maksBar) * 100))}%` : '4%' }}
-                      title={`${item.label}: ${rupiah(item.nilai)}`}
+                      role="img"
+                      aria-label={`${item.label}: ${rupiah(item.nilai)}`}
                     />
                     <span>{item.label}</span>
                   </div>
@@ -486,7 +517,7 @@ export default function Dashboard({ onKeTransaksi, onTambah, onAlert }) {
             </div>
           </div>
           <div className="grafik-legenda legenda-desk">
-            {bagian.map(({ nama, nilai, warna }) => (
+            {bagianDonut.map(({ nama, nilai, warna }) => (
               <div key={nama} className="legenda-baris">
                 <span className="label-grup">
                   <i className="titik-warna" style={{ background: warna }} aria-hidden="true" />
@@ -549,10 +580,9 @@ export default function Dashboard({ onKeTransaksi, onTambah, onAlert }) {
           ) : (
             <ul className="daftar-transaksi-desk">
               {transaksiTerbaru.map((item) => {
-                const warna = warnaIkon(item.kategori_nama);
                 return (
                   <li key={item.id}>
-                    <span className="ikon-kategori" style={{ background: warna.bg, color: warna.fg }} aria-hidden="true">
+                    <span className={`ikon-kategori ${kelasWarnaIkon(item.kategori_nama)}`} aria-hidden="true">
                       {(item.kategori_nama || '?').charAt(0).toUpperCase()}
                     </span>
                     <div className="info-transaksi">

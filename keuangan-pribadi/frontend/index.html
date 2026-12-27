@@ -18,7 +18,15 @@
         var sistemGelap = window.matchMedia('(prefers-color-scheme: dark)').matches;
         document.documentElement.dataset.tema =
           p.tema === 'gelap' || (p.tema === 'sistem' && sistemGelap) ? 'gelap' : 'terang';
-        document.documentElement.dataset.tataLetak = p.tataLetak === 'desktop' ? 'desktop' : 'mobile';
+        // Tata letak: 'otomatis' (default) mengikuti lebar layar >= 901px.
+        var pilihan = p.tataLetakOtomatis === true
+          ? p.tataLetak
+          : (p.tataLetak === 'desktop' || localStorage.getItem('cashtrack-tampilan') === 'desktop'
+              ? 'desktop'
+              : 'otomatis');
+        var lebar = window.matchMedia('(min-width: 901px)').matches;
+        document.documentElement.dataset.tataLetak =
+          pilihan !== 'mobile' && lebar ? 'desktop' : 'mobile';
       } catch (e) {
         document.documentElement.dataset.tema = 'terang';
         document.documentElement.dataset.tataLetak = 'mobile';

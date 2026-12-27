@@ -1,3 +1,6 @@
+// Warna ikon kategori dipilih dari hash nama agar konsisten.
+// Nilai bg/fg dipakai sebagai cadangan; komponen memakai kelasWarnaIkon agar
+// tema gelap bisa mengganti warnanya lewat CSS.
 const TEMA_IKON = [
   { bg: '#FDEEE3', fg: '#C2410C' },
   { bg: '#E8F0FE', fg: '#1D4ED8' },
@@ -7,8 +10,16 @@ const TEMA_IKON = [
   { bg: '#E6F6EA', fg: '#2F9E44' },
 ];
 
-export function warnaIkon(nama) {
+function indeksIkon(nama) {
   let hash = 0;
   for (const karakter of String(nama || '')) hash = (hash * 31 + karakter.charCodeAt(0)) % 9973;
-  return TEMA_IKON[hash % TEMA_IKON.length];
+  return hash % TEMA_IKON.length;
+}
+
+export function warnaIkon(nama) {
+  return TEMA_IKON[indeksIkon(nama)];
+}
+
+export function kelasWarnaIkon(nama) {
+  return `warna-ikon-${indeksIkon(nama)}`;
 }

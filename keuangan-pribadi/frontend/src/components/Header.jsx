@@ -18,10 +18,10 @@ export default function Header({ judul, judulDesktop, pengguna, onLogout, jumlah
           {inisial}
         </button>
         <div className="greeting">
-          <p className="name">
+          <h1 className="name">
             <span className="nama-mobile">Halo, {sapaan}</span>
             <span className="nama-desktop">{judulDesktop || `Halo, ${pengguna.nama}`}</span>
-          </p>
+          </h1>
         </div>
         <div className="actions">
           <button type="button" className="ikon-aksi" onClick={onCari} aria-label="Cari transaksi" title="Cari transaksi">
