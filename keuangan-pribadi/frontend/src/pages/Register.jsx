@@ -109,7 +109,7 @@ export default function Register({ onLogin, onSwitchToLogin }) {
               required
             />
           </label>
-          <p style={{ margin: 0, fontSize: 10, color: 'var(--gray)' }}>Password minimal 6 karakter</p>
+          <p className="bantuan-input">Password minimal 6 karakter</p>
           <button type="submit" disabled={memuat}>
             {memuat ? 'Memproses...' : 'Buat akun →'}
           </button>
@@ -118,15 +118,13 @@ export default function Register({ onLogin, onSwitchToLogin }) {
           </p>
         </form>
 
-        {pesan && <p className="pesan" style={{ marginTop: 12 }}>{pesan}</p>}
+        {pesan && <p className="pesan" role="alert">{pesan}</p>}
 
-        <div className="card card-soft kenapa-card" style={{ padding: 16, borderRadius: 16, marginTop: 16 }}>
-          <p style={{ margin: '0 0 6px', fontSize: 11, fontWeight: 700, color: 'var(--green-dark)' }}>
-            Kenapa CashTrack?
-          </p>
-          <p style={{ margin: '2px 0', fontSize: 11, color: 'var(--gray2)' }}>✓ Catat transaksi harian</p>
-          <p style={{ margin: '2px 0', fontSize: 11, color: 'var(--gray2)' }}>✓ Atur batas total bulanan</p>
-          <p style={{ margin: '2px 0', fontSize: 11, color: 'var(--gray2)' }}>✓ Unduh laporan PDF</p>
+        <div className="card card-soft kenapa-card">
+          <p className="kenapa-judul">Kenapa CashTrack?</p>
+          <p className="kenapa-poin">✓ Catat transaksi harian</p>
+          <p className="kenapa-poin">✓ Atur batas total bulanan</p>
+          <p className="kenapa-poin">✓ Unduh laporan PDF</p>
         </div>
 
         <p className="auth-foot">

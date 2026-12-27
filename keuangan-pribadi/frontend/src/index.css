@@ -7,15 +7,16 @@
   --btn-bg: #173d0e;
   --btn-fg: #ffffff;
   --ink: #1c1c1a;
-  --gray: #8a8a85;
+  --gray: #6b6b66;
   --gray2: #4a4a45;
   --lime: #c8f65e;
   --lime-soft: #d9f98a;
   --lime-pale: #dffba6;
   --green-dark: #173d0e;
-  --red: #e5484d;
-  --warning: #d97706;
-  --green: #2f9e44;
+  --red: #c92a2a;
+  --warning: #b45309;
+  --green: #1f7a32;
+  --focus-ring: #1a5c2e;
   --border: #e4e4e0;
   --input: #f3f3f1;
   --soft: #f7f7f5;
@@ -37,6 +38,12 @@
 
 * {
   box-sizing: border-box;
+}
+
+/* Fokus keyboard yang jelas dan konsisten di semua kontrol. */
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 html,
@@ -289,13 +296,21 @@ main > *,
 
 .form input:focus,
 .form select:focus {
-  outline: none;
   background: var(--card);
   border-color: var(--green-dark);
 }
 
-.form input::placeholder {
-  color: #b5b5af;
+.form input:focus-visible,
+.form select:focus-visible,
+.search-bar input:focus-visible,
+.baris-unduh input:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.form input::placeholder,
+.search-bar input::placeholder {
+  color: #767671;
 }
 
 /* Buttons */
@@ -641,6 +656,10 @@ button.lime {
   color: var(--red);
   font-size: 12px;
   font-weight: 500;
+}
+
+.auth-sheet > .pesan {
+  margin-top: 12px;
 }
 
 .alert {
@@ -1019,7 +1038,6 @@ button.lime {
 }
 
 .search-bar input:focus {
-  outline: none;
   border-color: var(--green-dark);
 }
 
@@ -1614,6 +1632,9 @@ button.lime {
   --input: #242823;
   --soft: #20241f;
   --warning: #fbbf24;
+  --green: #5ccf72;
+  --red: #ff8a8a;
+  --focus-ring: #c8f65e;
   --lime-soft: #b9e657;
   --lime-pale: #26351a;
   --grup-lainnya: #6b7167;
@@ -1631,6 +1652,34 @@ button.lime {
 [data-tema='gelap'] .alert {
   background: #3a1f1f;
   color: #ffb4ad;
+}
+
+/* Teks status di kartu gelap: hijau terang, kecuali di kartu lime. */
+[data-tema='gelap'] .teks-aman {
+  color: var(--green);
+}
+
+[data-tema='gelap'] .batas-total .teks-aman {
+  color: var(--green-dark);
+}
+
+[data-tema='gelap'] .teks-bahaya {
+  color: #ffb4ab;
+}
+
+[data-tema='gelap'] .batas-total .teks-bahaya {
+  color: #b42318;
+}
+
+[data-tema='gelap'] .notif-badge,
+[data-tema='gelap'] .modal-aksi .modal-hapus,
+[data-tema='gelap'] button.danger {
+  color: #1a0c0c;
+}
+
+[data-tema='gelap'] .form input::placeholder,
+[data-tema='gelap'] .search-bar input::placeholder {
+  color: #8f968b;
 }
 
 [data-tema='gelap'] .badge-aman {
@@ -2849,7 +2898,7 @@ button.lime {
   }
 
   [data-tata-letak='desktop'] .profil-form input:focus {
-    outline: none;
+    border-color: var(--green-dark);
   }
 
   [data-tata-letak='desktop'] .profil-aksi {
@@ -3163,6 +3212,11 @@ button.lime {
   justify-content: center;
   padding: 16px;
   background: rgb(17 17 17 / 45%);
+  overscroll-behavior: contain;
+}
+
+.modal-konfirmasi .modal-catatan {
+  margin-top: 8px;
 }
 
 .modal-konfirmasi {
@@ -3358,4 +3412,33 @@ button.lime {
   .captcha-baris { grid-template-columns: 1fr auto; }
   .captcha-soal { grid-column: 1 / -1; }
   .info-batas-harian { grid-template-columns: 1fr; }
+}
+
+/* ===== P0 audit: helper auth & komponen kecil ===== */
+.bantuan-input {
+  margin: 0;
+}
+
+.kenapa-card {
+  padding: 16px;
+  border-radius: 16px;
+  margin-top: 16px;
+  gap: 2px;
+}
+
+.kenapa-card .kenapa-judul {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--green-dark);
+}
+
+.kenapa-card .kenapa-poin {
+  margin: 0;
+  font-size: 11px;
+  color: var(--gray2);
+}
+
+[data-tema='gelap'] .kenapa-card .kenapa-judul {
+  color: var(--lime-soft);
 }

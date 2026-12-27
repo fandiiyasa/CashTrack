@@ -115,7 +115,7 @@ export default function Login({ onLogin, onSwitchToRegister }) {
               required
             />
           </label>
-          <p style={{ margin: 0, fontSize: 10, color: 'var(--gray)' }}>Minimal 6 karakter</p>
+          <p className="bantuan-input">Minimal 6 karakter</p>
           <label>
             Verifikasi captcha
             <div className="captcha-baris">
@@ -153,7 +153,7 @@ export default function Login({ onLogin, onSwitchToRegister }) {
           </p>
         </form>
 
-        {pesan && <p className="pesan" style={{ marginTop: 12 }}>{pesan}</p>}
+        {pesan && <p className="pesan" role="alert">{pesan}</p>}
 
         <p className="auth-foot">
           Belum punya akun?{' '}

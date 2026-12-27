@@ -5,6 +5,7 @@ import UnduhLaporan from '../components/UnduhLaporan.jsx';
 import { warnaIkon } from '../utils/warnaKategori.js';
 import { unduhLaporanPdf } from '../utils/unduhLaporan.js';
 import { ymd, labelTanggalRelatif } from '../utils/tanggal.js';
+import { useTataLetakAktif } from '../utils/tataLetak.js';
 
 const API_URL = '';
 
@@ -147,6 +148,7 @@ export default function Dashboard({ onKeTransaksi, onTambah, onAlert }) {
   const [modeGrafik, setModeGrafik] = useState('bulan');
   const [sembunyiSaldo, setSembunyiSaldo] = useState(false);
   const [mengunduh, setMengunduh] = useState(false);
+  const tataLetak = useTataLetakAktif();
 
   const muatDashboard = useCallback((bulan) => {
     const b = bulan || bulanIni;
@@ -236,7 +238,7 @@ export default function Dashboard({ onKeTransaksi, onTambah, onAlert }) {
   if (!data) {
     return (
       <section className="halaman">
-        <p className="pesan">{pesan || 'Dashboard belum tersedia.'}</p>
+        <p className="pesan" role="alert">{pesan || 'Dashboard belum tersedia.'}</p>
       </section>
     );
   }
@@ -277,6 +279,7 @@ export default function Dashboard({ onKeTransaksi, onTambah, onAlert }) {
 
   return (
     <section className="halaman halaman-dashboard">
+      {tataLetak !== 'desktop' && (
       <div className="dash-mobile">
         <div className="judul-halaman">
           <h2>Dashboard</h2>
@@ -372,7 +375,9 @@ export default function Dashboard({ onKeTransaksi, onTambah, onAlert }) {
 
         <UnduhLaporan bulan={data.bulan} />
       </div>
+      )}
 
+      {tataLetak === 'desktop' && (
       <div className="dash-desktop">
         <div className="dash-hero">
           <div className="dash-hero-atas">
@@ -569,8 +574,9 @@ export default function Dashboard({ onKeTransaksi, onTambah, onAlert }) {
           )}
         </div>
       </div>
+      )}
 
-      {pesan && <p className="pesan">{pesan}</p>}
+      {pesan && <p className="pesan" role="alert">{pesan}</p>}
     </section>
   );
 }

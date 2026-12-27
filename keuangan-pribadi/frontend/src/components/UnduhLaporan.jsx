@@ -84,7 +84,7 @@ export default function UnduhLaporan({ bulan }) {
           </button>
         </div>
       </div>
-      {pesan && <p className="pesan">{pesan}</p>}
+      {pesan && <p className="pesan" role="alert">{pesan}</p>}
     </section>
   );
 }

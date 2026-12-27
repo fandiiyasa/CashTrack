@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import AlertAnggaran from './AlertAnggaran.jsx';
+import { useTataLetakAktif } from '../utils/tataLetak.js';
 
 const API_URL = '';
 const rupiah = (nilai) => `Rp ${Number(nilai).toLocaleString('id-ID')}`;
@@ -28,6 +29,7 @@ export default function BatasTotal({ bulan, onBatas, onSimpan }) {
   const [nilai, setNilai] = useState('');
   const [pesan, setPesan] = useState('');
   const [memuat, setMemuat] = useState(true);
+  const tataLetak = useTataLetakAktif();
 
   async function muat() {
     const hasil = await fetch(`${API_URL}/api/anggaran/total?bulan=${bulanAktif}`, {
@@ -76,7 +78,7 @@ export default function BatasTotal({ bulan, onBatas, onSimpan }) {
   if (!data) {
     return (
       <section className="batas-total">
-        <p className="pesan">{pesan || 'Batas total belum tersedia.'}</p>
+        <p className="pesan" role="alert">{pesan || 'Batas total belum tersedia.'}</p>
       </section>
     );
   }
@@ -99,6 +101,7 @@ export default function BatasTotal({ bulan, onBatas, onSimpan }) {
 
   return (
     <section className="batas-total">
+      {tataLetak !== 'desktop' && (
       <div className="batas-mobile">
         <span className="chip chip-dark">Batas total</span>
         <h3>{belumAda ? 'Tentukan Batas Total' : 'Batas Total'}</h3>
@@ -143,7 +146,9 @@ export default function BatasTotal({ bulan, onBatas, onSimpan }) {
           </>
         )}
       </div>
+      )}
 
+      {tataLetak === 'desktop' && (
       <div className="batas-desktop">
         <div className="batas-kepala">
           <span className="chip chip-dark">★ Batas total</span>
@@ -192,6 +197,7 @@ export default function BatasTotal({ bulan, onBatas, onSimpan }) {
           </>
         )}
       </div>
+      )}
 
       {(belumAda || sedangEdit) && (
         <form className="form" onSubmit={simpan} style={{ marginTop: 12 }}>
@@ -231,7 +237,7 @@ export default function BatasTotal({ bulan, onBatas, onSimpan }) {
           Pengeluaran bulan ini: {rupiah(data.pengeluaran)}. Tentukan batas agar bisa memantau sisa anggaran.
         </p>
       )}
-      {pesan && <p className="pesan">{pesan}</p>}
+      {pesan && <p className="pesan" role="alert">{pesan}</p>}
     </section>
   );
 }

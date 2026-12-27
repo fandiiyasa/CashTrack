@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
+import Modal from '../components/Modal.jsx';
 import { warnaIkon } from '../utils/warnaKategori.js';
 import { unduhLaporanPdf } from '../utils/unduhLaporan.js';
 import { ymd, labelTanggalRelatif } from '../utils/tanggal.js';
+import { useTataLetakAktif } from '../utils/tataLetak.js';
 
 const API_URL = '';
 const GRUP = ['Harian', 'Urgent'];
@@ -20,6 +22,7 @@ function labelSaldo() {
 }
 
 export default function Beranda({ pengguna, onKeDashboard, onKeTransaksi, onKeTransaksiBaru, onAlert }) {
+  const tataLetak = useTataLetakAktif();
   const [grup, setGrup] = useState('Harian');
   const [namaKategori, setNamaKategori] = useState('');
   const [daftarKategori, setDaftarKategori] = useState([]);
@@ -221,6 +224,7 @@ export default function Beranda({ pengguna, onKeDashboard, onKeTransaksi, onKeTr
 
   return (
     <section className="halaman halaman-beranda">
+      {tataLetak !== 'desktop' && (
       <div className="beranda-mobile">
         <section className="hero-saldo">
           <div className="hero-top">
@@ -283,8 +287,8 @@ export default function Beranda({ pengguna, onKeDashboard, onKeTransaksi, onKeTr
             </button>
           </form>
 
-          {pesan && <p className="pesan">{pesan}</p>}
-          {sukses && <p className="status-aman">{sukses}</p>}
+          {pesan && <p className="pesan" role="alert">{pesan}</p>}
+          {sukses && <p className="status-aman" role="status">{sukses}</p>}
 
           {memuat ? (
             <p>Memuat kategori...</p>
@@ -314,7 +318,9 @@ export default function Beranda({ pengguna, onKeDashboard, onKeTransaksi, onKeTr
           <button type="button" onClick={onKeDashboard}>Lihat dashboard →</button>
         </div>
       </div>
+      )}
 
+      {tataLetak === 'desktop' && (
       <div className="beranda-desktop">
         <div className="beranda-kiri">
           {bannerPeringatan}
@@ -420,8 +426,8 @@ export default function Beranda({ pengguna, onKeDashboard, onKeTransaksi, onKeTr
                 {menyimpan ? 'Menyimpan...' : '+ Tambah kategori'}
               </button>
             </form>
-            {pesan && <p className="pesan">{pesan}</p>}
-            {sukses && <p className="status-aman">{sukses}</p>}
+            {pesan && <p className="pesan" role="alert">{pesan}</p>}
+            {sukses && <p className="status-aman" role="status">{sukses}</p>}
             <div className="pengaturan-garis" />
             <p className="label-kecil">Kategori pengeluaran</p>
             <div className="daftar-kategori-desk">
@@ -480,55 +486,40 @@ export default function Beranda({ pengguna, onKeDashboard, onKeTransaksi, onKeTr
           </div>
         </div>
       </div>
+      )}
 
       {duplikat && (
-        <div className="modal-tutup" role="presentation" onClick={() => setDuplikat(null)}>
-          <div
-            className="modal-konfirmasi modal-peringatan"
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="judul-duplikat"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <h3 id="judul-duplikat">Kategori sudah ada</h3>
-            <p>{duplikat}</p>
-            <p style={{ marginTop: 8, fontSize: 12, color: 'var(--gray)' }}>
-              Gunakan nama lain atau pilih kategori yang sudah ada dari daftar.
-            </p>
-            <div className="modal-aksi">
-              <button type="button" onClick={() => setDuplikat(null)}>Mengerti</button>
-            </div>
+        <Modal judulId="judul-duplikat" kelas="modal-peringatan" onTutup={() => setDuplikat(null)}>
+          <h3 id="judul-duplikat">Kategori sudah ada</h3>
+          <p>{duplikat}</p>
+          <p className="modal-catatan">
+            Gunakan nama lain atau pilih kategori yang sudah ada dari daftar.
+          </p>
+          <div className="modal-aksi">
+            <button type="button" data-fokus-awal onClick={() => setDuplikat(null)}>Mengerti</button>
           </div>
-        </div>
+        </Modal>
       )}
 
       {konfirmasiHapus && (
-        <div className="modal-tutup" role="presentation" onClick={() => setKonfirmasiHapus(null)}>
-          <div
-            className="modal-konfirmasi"
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="judul-konfirmasi"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <h3 id="judul-konfirmasi">Konfirmasi penghapusan</h3>
-            <p>
-              Hapus kategori <strong>{konfirmasiHapus.nama}</strong> secara permanen?
-              Kategori ini akan hilang dan transaksi yang memakainya direset tanpa kategori.
-            </p>
-            <div className="modal-aksi">
-              <button type="button" onClick={() => setKonfirmasiHapus(null)}>Batal</button>
-              <button
-                type="button"
-                className="modal-hapus"
-                disabled={menghapusId === konfirmasiHapus.id}
-                onClick={hapusKategori}
-              >
-                {menghapusId === konfirmasiHapus.id ? 'Menghapus...' : 'Hapus'}
-              </button>
-            </div>
+        <Modal judulId="judul-konfirmasi" onTutup={() => setKonfirmasiHapus(null)}>
+          <h3 id="judul-konfirmasi">Konfirmasi penghapusan</h3>
+          <p>
+            Hapus kategori <strong>{konfirmasiHapus.nama}</strong> secara permanen?
+            Kategori ini akan hilang dan transaksi yang memakainya direset tanpa kategori.
+          </p>
+          <div className="modal-aksi">
+            <button type="button" data-fokus-awal onClick={() => setKonfirmasiHapus(null)}>Batal</button>
+            <button
+              type="button"
+              className="modal-hapus"
+              disabled={menghapusId === konfirmasiHapus.id}
+              onClick={hapusKategori}
+            >
+              {menghapusId === konfirmasiHapus.id ? 'Menghapus…' : 'Ya, hapus'}
+            </button>
           </div>
-        </div>
+        </Modal>
       )}
     </section>
   );

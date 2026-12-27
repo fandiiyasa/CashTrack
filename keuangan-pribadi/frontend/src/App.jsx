@@ -68,6 +68,8 @@ export default function App() {
     document.documentElement.dataset.tataLetak = pengaturan.tataLetak;
     // Alias lama agar preferensi dari versi sebelumnya tetap kompatibel.
     document.documentElement.dataset.tampilan = pengaturan.tataLetak;
+    // Beri tahu komponen (hook useTataLetakAktif) agar memilih versi markup yang tampil.
+    window.dispatchEvent(new Event('cashtrack-tata-letak'));
     try {
       localStorage.setItem(KUNCI_PENGATURAN, JSON.stringify(pengaturan));
       localStorage.setItem('cashtrack-tema', pengaturan.tema);

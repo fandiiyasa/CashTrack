@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import Modal from '../components/Modal.jsx';
 import { warnaIkon } from '../utils/warnaKategori.js';
 
 const API_URL = '';
@@ -474,24 +475,16 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
           </form>
         </div>
 
-        {pesan && <p className="pesan">{pesan}</p>}
+        {pesan && <p className="pesan" role="alert">{pesan}</p>}
 
         {peringatanHarian && (
-          <div className="modal-tutup" role="presentation" onClick={() => setPeringatanHarian('')}>
-            <div
-              className="modal-konfirmasi modal-peringatan"
-              role="alertdialog"
-              aria-modal="true"
-              aria-labelledby="judul-batas-harian"
-              onClick={(event) => event.stopPropagation()}
-            >
-              <h3 id="judul-batas-harian">Batas harian tercapai</h3>
-              <p>{peringatanHarian}</p>
-              <div className="modal-aksi">
-                <button type="button" onClick={() => setPeringatanHarian('')}>Mengerti</button>
-              </div>
+          <Modal judulId="judul-batas-harian" kelas="modal-peringatan" onTutup={() => setPeringatanHarian('')}>
+            <h3 id="judul-batas-harian">Batas harian tercapai</h3>
+            <p>{peringatanHarian}</p>
+            <div className="modal-aksi">
+              <button type="button" data-fokus-awal onClick={() => setPeringatanHarian('')}>Mengerti</button>
             </div>
-          </div>
+          </Modal>
         )}
       </section>
     );
@@ -611,7 +604,7 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
                       {idHapus === item.id ? (
                         <>
                           <span className="teks-konfirmasi">Hapus?</span>
-                          <button type="button" className="ghost bahaya" onClick={() => hapus(item.id)}>Ya</button>
+                          <button type="button" className="ghost bahaya" onClick={() => hapus(item.id)}>Ya, hapus</button>
                           <button type="button" className="ghost" onClick={() => setIdHapus(null)}>Batal</button>
                         </>
                       ) : (
@@ -656,7 +649,7 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
         </button>
       )}
 
-      {pesan && <p className="pesan">{pesan}</p>}
+      {pesan && <p className="pesan" role="alert">{pesan}</p>}
       {notif && <div className="toast" role="status">{notif}</div>}
     </section>
   );

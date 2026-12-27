@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTataLetakAktif } from '../utils/tataLetak.js';
 
 const inisialDari = (nama) =>
   nama
@@ -43,6 +44,7 @@ function Saklar({ aktif, label, onUbah }) {
 }
 
 export default function Pengaturan({ pengguna, pengaturan, onUbah, onLogout }) {
+  const tataLetak = useTataLetakAktif();
   const [info, setInfo] = useState('');
   const waktuInfo = useRef(null);
 
@@ -62,6 +64,7 @@ export default function Pengaturan({ pengguna, pengaturan, onUbah, onLogout }) {
 
   return (
     <section className="halaman halaman-pengaturan">
+      {tataLetak !== 'desktop' && (
       <div className="pengaturan-mobile">
         <div className="judul-halaman">
           <h2>Pengaturan</h2>
@@ -127,7 +130,9 @@ export default function Pengaturan({ pengguna, pengaturan, onUbah, onLogout }) {
           Keluar akun
         </button>
       </div>
+      )}
 
+      {tataLetak === 'desktop' && (
       <div className="pengaturan-desktop">
         <div className="pengaturan-kiri">
           <div className="card profil-desk">
@@ -316,8 +321,9 @@ export default function Pengaturan({ pengguna, pengaturan, onUbah, onLogout }) {
           </div>
         </div>
       </div>
+      )}
 
-      {info && <p className="toast">{info}</p>}
+      {info && <p className="toast" role="status">{info}</p>}
     </section>
   );
 }

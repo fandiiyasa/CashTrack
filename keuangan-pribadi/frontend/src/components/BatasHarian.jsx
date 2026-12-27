@@ -81,7 +81,7 @@ export default function BatasHarian({ onSimpan }) {
   if (!data) {
     return (
       <section className="card batas-harian">
-        <p className="pesan">{pesan || 'Batas harian belum tersedia.'}</p>
+        <p className="pesan" role="alert">{pesan || 'Batas harian belum tersedia.'}</p>
       </section>
     );
   }
@@ -188,7 +188,7 @@ export default function BatasHarian({ onSimpan }) {
           harian ikut dibatasi.
         </p>
       )}
-      {pesan && <p className="pesan">{pesan}</p>}
+      {pesan && <p className="pesan" role="alert">{pesan}</p>}
     </section>
   );
 }
