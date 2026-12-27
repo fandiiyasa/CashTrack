@@ -108,9 +108,11 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
   const [scanMemuat, setScanMemuat] = useState(false);
   const [scanHasil, setScanHasil] = useState(null);
   const [idTersorot, setIdTersorot] = useState(null);
+  const [pilihSumberScan, setPilihSumberScan] = useState(false);
   const inputKustomRef = useRef(null);
   const inputNominalRef = useRef(null);
-  const inputScanRef = useRef(null);
+  const inputScanKameraRef = useRef(null);
+  const inputScanGaleriRef = useRef(null);
 
   function geserBulan(delta) {
     const [y, m] = bulanTerpilih.split('-').map(Number);
@@ -646,22 +648,60 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
         <button
           type="button"
           className="tombol-scan"
-          onClick={() => inputScanRef.current?.click()}
+          onClick={() => setPilihSumberScan(true)}
           disabled={scanMemuat}
           aria-busy={scanMemuat}
         >
           {scanMemuat ? 'Membaca struk…' : 'Scan struk'}
         </button>
         <input
-          ref={inputScanRef}
+          ref={inputScanKameraRef}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          className="sr-only"
+          aria-label="Ambil foto struk dari kamera"
+          tabIndex={-1}
+          onChange={tanganiScan}
+        />
+        <input
+          ref={inputScanGaleriRef}
           type="file"
           accept="image/*"
           className="sr-only"
-          aria-label="Pilih foto struk"
+          aria-label="Pilih foto struk dari galeri atau file"
           tabIndex={-1}
           onChange={tanganiScan}
         />
       </div>
+
+      {pilihSumberScan && (
+        <Modal judulId="judul-sumber-scan" onTutup={() => setPilihSumberScan(false)}>
+          <h3 id="judul-sumber-scan">Scan struk</h3>
+          <p>Pilih sumber foto struk.</p>
+          <div className="modal-aksi">
+            <button
+              type="button"
+              data-fokus-awal
+              onClick={() => {
+                setPilihSumberScan(false);
+                inputScanKameraRef.current?.click();
+              }}
+            >
+              Ambil foto (kamera)
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setPilihSumberScan(false);
+                inputScanGaleriRef.current?.click();
+              }}
+            >
+              Pilih dari galeri/file
+            </button>
+          </div>
+        </Modal>
+      )}
 
       <div className="kolom-utama-transaksi">
         <div className="search-bar">
