@@ -109,10 +109,16 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
   const [scanHasil, setScanHasil] = useState(null);
   const [idTersorot, setIdTersorot] = useState(null);
   const [pilihSumberScan, setPilihSumberScan] = useState(false);
+  const [kameraBuka, setKameraBuka] = useState(false);
+  const [kameraSiap, setKameraSiap] = useState(false);
+  const [kameraError, setKameraError] = useState('');
   const inputKustomRef = useRef(null);
   const inputNominalRef = useRef(null);
   const inputScanKameraRef = useRef(null);
   const inputScanGaleriRef = useRef(null);
+  const videoKameraRef = useRef(null);
+  const canvasKameraRef = useRef(null);
+  const streamKameraRef = useRef(null);
 
   function geserBulan(delta) {
     const [y, m] = bulanTerpilih.split('-').map(Number);
@@ -258,6 +264,10 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
   async function tanganiScan(event) {
     const file = event.target.files?.[0];
     event.target.value = '';
+    await prosesFileStruk(file);
+  }
+
+  async function prosesFileStruk(file) {
     if (!file) return;
     if (!file.type.startsWith('image/')) {
       setPesan('File harus berupa gambar struk (JPG, PNG, atau WebP).');
@@ -300,6 +310,73 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
       setScanMemuat(false);
     }
   }
+
+  function hentikanKamera() {
+    if (streamKameraRef.current) {
+      streamKameraRef.current.getTracks().forEach((track) => track.stop());
+      streamKameraRef.current = null;
+    }
+    if (videoKameraRef.current) {
+      videoKameraRef.current.srcObject = null;
+    }
+    setKameraSiap(false);
+  }
+
+  async function bukaKamera() {
+    setPilihSumberScan(false);
+    setKameraError('');
+    setKameraSiap(false);
+    setKameraBuka(true);
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setKameraError('Kamera tidak didukung browser ini. Gunakan pilihan galeri/file.');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' } },
+        audio: false,
+      });
+      streamKameraRef.current = stream;
+      if (videoKameraRef.current) {
+        videoKameraRef.current.srcObject = stream;
+        await videoKameraRef.current.play().catch(() => {});
+      }
+      setKameraSiap(true);
+    } catch (error) {
+      hentikanKamera();
+      setKameraError('Gagal membuka kamera. Periksa izin kamera atau gunakan pilihan galeri/file.');
+    }
+  }
+
+  function ambilFotoKamera() {
+    const video = videoKameraRef.current;
+    const canvas = canvasKameraRef.current;
+    if (!video || !canvas || !kameraSiap) return;
+    const lebar = video.videoWidth || 1280;
+    const tinggi = video.videoHeight || 720;
+    canvas.width = lebar;
+    canvas.height = tinggi;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(video, 0, 0, lebar, tinggi);
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) {
+          setPesan('Gagal mengambil foto kamera.');
+          return;
+        }
+        const file = new File([blob], 'struk-kamera.jpg', { type: 'image/jpeg' });
+        hentikanKamera();
+        setKameraBuka(false);
+        prosesFileStruk(file);
+      },
+      'image/jpeg',
+      0.92
+    );
+  }
+
+  useEffect(() => {
+    return () => hentikanKamera();
+  }, []);
 
   function mulaiEdit(item) {
     const nama = item.kategori_nama || '';
@@ -675,6 +752,46 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
         />
       </div>
 
+      {kameraBuka && (
+        <Modal judulId="judul-kamera-scan" onTutup={() => { hentikanKamera(); setKameraBuka(false); }}>
+          <h3 id="judul-kamera-scan">Ambil foto struk</h3>
+          {kameraError ? (
+            <p className="pesan" role="alert">{kameraError}</p>
+          ) : (
+            <>
+              <div className="kamera-preview">
+                <video
+                  ref={videoKameraRef}
+                  autoPlay
+                  playsInline
+                  muted
+                  className="kamera-video"
+                />
+                {!kameraSiap && <p>Memuat kamera…</p>}
+              </div>
+              <canvas ref={canvasKameraRef} className="sr-only" aria-hidden="true" />
+            </>
+          )}
+          <div className="modal-aksi">
+            <button
+              type="button"
+              data-fokus-awal
+              onClick={ambilFotoKamera}
+              disabled={!kameraSiap || scanMemuat}
+            >
+              {scanMemuat ? 'Membaca struk…' : 'Ambil foto'}
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => { hentikanKamera(); setKameraBuka(false); }}
+            >
+              Batal
+            </button>
+          </div>
+        </Modal>
+      )}
+
       {pilihSumberScan && (
         <Modal judulId="judul-sumber-scan" onTutup={() => setPilihSumberScan(false)}>
           <h3 id="judul-sumber-scan">Scan struk</h3>
@@ -685,7 +802,7 @@ export default function Transaksi({ bukaFormAwal, onFormDibuka, transaksiAwal, o
               data-fokus-awal
               onClick={() => {
                 setPilihSumberScan(false);
-                inputScanKameraRef.current?.click();
+                bukaKamera();
               }}
             >
               Ambil foto (kamera)
