@@ -352,6 +352,12 @@
     align-items: stretch;
   }
 
+  /* Tinggi kartu boleh disamakan grid, tapi isinya tetap rapat dari atas
+     (tanpa ini baris grid internal ikut merenggang saat kartu tetangga lebih tinggi). */
+  [data-tata-letak='desktop'] .dash-desktop > * {
+    align-content: start;
+  }
+
   [data-tata-letak='desktop'] .dash-hero {
     grid-column: 1 / span 2;
     display: grid;
